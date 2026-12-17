@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T07:27:51.426Z
+// 產生時間：2026-12-17T07:40:44.538Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -3785,6 +3785,21 @@ const CH_INDEX = Object.fromEntries(STORY.chapters.map((c, i) => [c.id, i]));
 const ALL_SPRITES = Object.values(STORY.characters).flatMap(c => c.sprites);
 
 const spriteSrc = id => `assets/sprites/${id}.webp`;
+// 同一角色各張表情圖的對齊微調（k：大小倍率、dx：水平位移 % 圖寬、dy：垂直位移 % 圖高），
+// 由頭和肩膀輪廓對齊算出來，基準圖是 yurou_happy、lingling_smile、orm_seductive、aguo_bunnysmile、gen_haughty。
+const SPRITE_FIX = {"yurou_determined":{"k":0.99,"dx":2.25,"dy":0.0},"yurou_moved":{"k":0.98,"dx":1.5,"dy":0.0},"yurou_shocked":{"k":0.99,"dx":1.43,"dy":0.34},"yurou_shy":{"k":0.99,"dx":1.98,"dy":0.34},"yurou_sparkle":{"k":1.0,"dx":1.44,"dy":0.0},"lingling_domineering":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_gentle":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_scheming":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_surprised":{"k":0.995,"dx":0.0,"dy":0.0},"orm_lonely":{"k":1.005,"dx":0.0,"dy":0.0},"orm_serious":{"k":1.005,"dx":0.0,"dy":0.0},"orm_smirk":{"k":1.005,"dx":0.0,"dy":0.0},"orm_surprised":{"k":0.985,"dx":0.0,"dy":0.34},"aguo_serious":{"k":1.005,"dx":0.0,"dy":0.0},"gen_flirty":{"k":0.995,"dx":0.6,"dy":0.0},"gen_moved":{"k":0.99,"dx":0.61,"dy":0.0},"gen_shaken":{"k":0.995,"dx":0.6,"dy":0.0},"gen_shy":{"k":0.99,"dx":0.61,"dy":0.0},"gen_sneer":{"k":1.005,"dx":0.0,"dy":0.0},"gen_surprised":{"k":0.99,"dx":0.0,"dy":0.0}};
+function applySpriteFix(node, id) {
+  const f = SPRITE_FIX[id] || {};
+  node.style.setProperty('--k', f.k ?? 1);
+  node.style.setProperty('--dx', f.dx ?? 0);
+  node.style.setProperty('--dy', f.dy ?? 0);
+}
+// 變暗用的立繪複本：同一張圖（瀏覽器已經載過，不會再下載一次），換表情時跟著換
+function setShade(shade, id) {
+  shade.src = spriteSrc(id);
+  shade.dataset.sprite = id;
+  applySpriteFix(shade, id);
+}
 const bgSrc = id => `assets/bg/${id}.jpg`;
 const cgSrc = id => `assets/cg/${id}.jpg`;
 
@@ -3972,22 +3987,31 @@ function createGame(ui) {
     const tall = STORY.characters[data.char] && STORY.characters[data.char].tall;
     if (cur && cur.dataset.char === data.char) {
       const wrap = cur.querySelector('.hop-wrap');
-      const imgs = wrap.querySelectorAll('img');
+      const imgs = wrap.querySelectorAll('img:not(.shade)');
       const img = imgs[imgs.length - 1];
       if (!img || img.dataset.sprite !== data.sprite) {
         const n = new Image();
         n.src = spriteSrc(data.sprite); n.dataset.sprite = data.sprite; n.alt = '';
-        if (instant) { wrap.innerHTML = ''; wrap.appendChild(n); }
+        applySpriteFix(n, data.sprite);
+        const shade = wrap.querySelector('.shade');
+        if (instant) { imgs.forEach(i => i.remove()); wrap.insertBefore(n, shade); setShade(shade, data.sprite); }
         else {
-          // 新表情疊在舊表情上淡入，淡入完成後才拿掉舊的（不會閃白）
+          // 換表情：新表情先在舊表情上面淡入，淡入完才把舊表情淡出再拿掉。
+          // 兩張的姿勢不同的地方（例如手的位置）也是慢慢消失，不會突然跳掉。
           const older = [...imgs];
           n.className = 'fading';
-          wrap.appendChild(n);
+          wrap.insertBefore(n, shade);
           const show = () => {
-            requestAnimationFrame(() => n.classList.remove('fading'));
-            setTimeout(() => older.forEach(i => i.remove()), T(200));
+            setShade(shade, data.sprite);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              n.classList.remove('fading');
+              setTimeout(() => {
+                older.forEach(i => i.classList.add('fading'));
+                setTimeout(() => older.forEach(i => i.remove()), T(220));
+              }, T(200));
+            }));
           };
-          (n.decode ? n.decode() : Promise.resolve()).then(show, show);
+          loadImage(n.src).then(() => (n.decode ? n.decode() : null)).then(show, show);
         }
       }
       if (hop) { cur.classList.remove('hop'); void cur.offsetWidth; cur.classList.add('hop'); }
@@ -3999,7 +4023,10 @@ function createGame(ui) {
     fig.dataset.char = data.char;
     const wrap = document.createElement('div'); wrap.className = 'hop-wrap';
     const img = new Image(); img.src = spriteSrc(data.sprite); img.dataset.sprite = data.sprite; img.alt = '';
-    wrap.appendChild(img); fig.appendChild(wrap); host.appendChild(fig);
+    applySpriteFix(img, data.sprite);
+    const shade = new Image(); shade.className = 'shade'; shade.alt = '';
+    setShade(shade, data.sprite);
+    wrap.appendChild(img); wrap.appendChild(shade); fig.appendChild(wrap); host.appendChild(fig);
     if (!instant) loadImage(img.src).then(() => requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter'))));
     if (hop) fig.classList.add('hop');
   }
@@ -4547,7 +4574,7 @@ function createGame(ui) {
     state.lampDim = false; state.blur = 0;
     setBg(STORY.ending.bg, null, true);
     el.game.dataset.bg = STORY.ending.bg;
-    setSnow(true);
+    setSnow(false);   // 結局畫面不下雪
     el.blackout.classList.remove('on');
     state.black = false;
     el.play.classList.add('no-hud');
@@ -4782,7 +4809,7 @@ function createGame(ui) {
         waiting: lastWaiting, black: state.black, snow: state.snow, interlude: state.interlude,
         dom: {
           sprites: [...document.querySelectorAll('#screen-play .fig:not(.leave)')].map(f => {
-            const imgs = f.querySelectorAll('img');
+            const imgs = f.querySelectorAll('img:not(.shade)');
             return { slot: f.parentElement.dataset.slot, char: f.dataset.char, sprite: imgs.length ? imgs[imgs.length - 1].dataset.sprite : null };
           }),
           dialog: el.dialog.classList.contains('show') ? el.text.textContent : null,

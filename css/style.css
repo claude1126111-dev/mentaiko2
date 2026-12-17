@@ -115,12 +115,21 @@ button { font-family: inherit; color: inherit; }
 .slot[data-slot="R"] { left: 72cqw; }
 /* 人物框要真的包住整張立繪（原本寬度是 0、圖一半露在框外），
    不然手機瀏覽器在淡出、變暗時只畫框內的部分，立繪會被切成一半 */
-.fig { position: absolute; left: -70cqw; top: 0; bottom: 0; width: 140cqw; transform-origin: 50% 90cqh; transition: transform calc(250ms * var(--ts)) ease, filter calc(250ms * var(--ts)) ease, opacity calc(250ms * var(--ts)) ease; }
+.fig { position: absolute; left: -70cqw; top: 0; bottom: 0; width: 140cqw; transform-origin: 50% 90cqh; will-change: transform, opacity; transition: transform calc(250ms * var(--ts)) ease, opacity calc(250ms * var(--ts)) ease; }
 .fig.enter { opacity: 0; transform: translateY(2cqh); }
 .fig.leave { opacity: 0; }
-.fig.dim { filter: brightness(0.6); }
 .fig.speaking { transform: scale(1.03); z-index: 2; }
-.fig img { position: absolute; left: 50%; height: calc(var(--himg) * var(--S)); top: calc(var(--floor) - var(--topcm) * var(--S)); transform: translateX(-50%); max-width: none; transition: opacity calc(150ms * var(--ts)) linear; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); }
+/* 立繪與它的「變暗遮罩」用同一套位置。--k/--dx/--dy 是每張表情圖的微調（同一角色各張圖裁切略有不同，
+   不校正的話換表情時頭會左右上下跳幾個像素），由 game.js 依圖片設定。 */
+.fig img, .fig .shade { position: absolute; left: 50%; height: calc(var(--himg) * var(--S) * var(--k, 1));
+  top: calc(var(--floor) - var(--topcm) * var(--S) + var(--dy, 0) * var(--himg) * var(--S) / 100);
+  transform: translateX(calc(-50% + var(--dx, 0) * 1%)); max-width: none; }
+.fig img { transition: opacity calc(200ms * var(--ts)) ease; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); will-change: opacity; }
+/* 沒在說話的人變暗：疊一張固定 brightness(0.6) 的同一張立繪，淡入淡出它的 opacity（只動 opacity，手機上才順）。
+   以前是直接動 filter，手機每一格都要重畫整張圖，會卡。 */
+.fig .shade { filter: brightness(0.6); opacity: 0; pointer-events: none; will-change: opacity;
+  transition: opacity calc(250ms * var(--ts)) ease; }
+.fig.dim .shade { opacity: 1; }
 
 /* ───────── 立繪比例 ─────────
    每個場景（舞台、分割畫面上下半、主畫面）定義：
@@ -152,7 +161,7 @@ button { font-family: inherit; color: inherit; }
 /* ───────── 分割畫面（第七幕電話） ───────── */
 #split { position: absolute; inset: 0; display: none; }
 #split.on { display: block; }
-.half { position: absolute; inset: 0; overflow: hidden; transition: filter calc(300ms * var(--ts)) ease, clip-path calc(700ms * var(--ts)) cubic-bezier(.3, .8, .3, 1); }
+.half { position: absolute; inset: 0; overflow: hidden; transition: clip-path calc(700ms * var(--ts)) cubic-bezier(.3, .8, .3, 1); }
 .half-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .half.top { clip-path: polygon(0 0, 100% 0, 100% 36%, 0 44%); }
 .half.top .half-bg { background-position: center 42%; }
@@ -160,7 +169,9 @@ button { font-family: inherit; color: inherit; }
 .half.bottom .half-bg { background-position: center 60%; }
 #split.entering .half.bottom { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
 #split.entering .half.top { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-.half.dim { filter: brightness(0.55) saturate(0.8); }
+/* 分割畫面沒在說話的那一半變暗：同樣用遮罩層，不動 filter */
+.half::after { content: ''; position: absolute; inset: 0; z-index: 2; background: rgba(20, 14, 12, 0.45); opacity: 0; pointer-events: none; transition: opacity calc(300ms * var(--ts)) ease; }
+.half.dim::after { opacity: 1; }
 .half-label { position: absolute; z-index: 3; font-size: 16px; font-weight: 700; color: #fff; background: rgba(74, 59, 54, 0.6); padding: 0.15em 0.7em; border-radius: 999px; }
 .half.top .half-label { left: 3cqw; top: 35cqh; }   /* 放在斜線左上方，不擋婆婆和玲玲的頭 */
 .half.bottom .half-label { right: 3cqw; top: 41cqh; }
