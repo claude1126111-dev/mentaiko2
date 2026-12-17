@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>明太子之戀Ⅱ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 不擋畫面載入：連不上網時直接用系統字型 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game" class="booting">
+
+  <!-- ───────── 主畫面 ───────── -->
+  <section id="screen-title" class="screen active">
+    <!-- 封面圖本身就有標題、角色和「點擊開始遊戲」字樣 -->
+    <img class="title-cover" src="assets/ui/title_cover.webp" alt="明太子之戀Ⅱ">
+    <!-- 隱形的點擊區：蓋在圖上的標題字上，連點 7 下解鎖全部章節 -->
+    <div class="title-logo" id="title-logo" aria-hidden="true"></div>
+    <nav class="title-menu">
+      <button class="btn primary" data-action="new">開始遊戲</button>
+      <button class="btn" data-action="continue">繼續遊戲</button>
+      <button class="btn" data-action="chapters">章節選擇</button>
+      <button class="btn" data-action="gallery">回憶相簿</button>
+    </nav>
+    <div id="tap-start" class="tap-start"><span class="sr-only">點擊開始遊戲</span></div>
+  </section>
+
+  <!-- ───────── 章節選擇 ───────── -->
+  <section id="screen-chapters" class="screen sub-screen">
+    <header class="sub-header"><button class="icon-btn" data-action="back" aria-label="返回">‹</button><h2>章節選擇</h2></header>
+    <div class="chapter-list" id="chapter-list"></div>
+  </section>
+
+  <!-- ───────── 回憶相簿 ───────── -->
+  <section id="screen-gallery" class="screen sub-screen">
+    <header class="sub-header"><button class="icon-btn" data-action="back" aria-label="返回">‹</button><h2>回憶相簿</h2></header>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </section>
+
+  <!-- ───────── 遊戲畫面 ───────── -->
+  <section id="screen-play" class="screen">
+    <div id="world">
+      <div id="bg-layer">
+        <div class="bg" id="bg-a"></div>
+        <div class="bg" id="bg-b"></div>
+      </div>
+      <div id="night-tint"></div>
+      <div id="stage">
+        <div class="slot" data-slot="L"></div>
+        <div class="slot" data-slot="R"></div>
+      </div>
+      <div id="split">
+        <div class="half top"><div class="half-bg"></div><div class="slot" data-slot="TL"></div><div class="slot" data-slot="TR"></div><span class="half-label">蒼月．包廂</span></div>
+        <div class="half bottom"><div class="half-bg"></div><div class="slot" data-slot="B"></div><span class="half-label">家．客廳</span></div>
+        <svg class="divider" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="44" x2="100" y2="36"/></svg>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>📞 通話中</span></div>
+      </div>
+      <canvas id="snow"></canvas>
+      <div id="vignette"><span class="interlude-tag">語柔</span></div>
+      <div id="blackout"></div>
+    </div>
+
+    <div id="phone" aria-live="polite">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-header"><span class="phone-back">‹</span><span class="phone-contact"></span><span class="phone-dots">⋯</span></div>
+        <div class="phone-msgs"></div>
+        <div class="phone-replies"></div>
+      </div>
+    </div>
+
+    <div id="dialog">
+      <div class="nameplate"></div>
+      <div class="dialog-text"></div>
+      <div class="next-mark">▼</div>
+    </div>
+
+    <div id="choices"></div>
+
+    <div id="hud">
+      <button class="hud-btn" id="btn-home" aria-label="回主畫面">🏠</button>
+      <div class="hud-right">
+        <div class="affection" id="affection"><span class="heart">♥</span><span class="aff-num">0</span></div>
+        <button class="hud-btn" id="btn-mute" aria-label="靜音切換">🔊</button>
+        <button class="hud-btn" id="btn-menu" aria-label="選單">☰</button>
+      </div>
+      <div class="hud-flags"><span class="flag-auto">AUTO</span><span class="flag-skip">SKIP ▶▶</span></div>
+    </div>
+
+    <div id="menu" class="dropdown">
+      <button data-menu="log">📜 對話紀錄</button>
+      <button data-menu="auto">▶ 自動播放<span class="state"></span></button>
+      <button data-menu="skip">⏩ 快轉已讀<span class="state"></span></button>
+      <button data-menu="settings">⚙ 設定</button>
+      <button data-menu="home">🏠 回主畫面</button>
+    </div>
+
+    <div id="log" class="panel">
+      <header class="sub-header"><h2>對話紀錄</h2><button class="icon-btn" data-action="close-log" aria-label="關閉">✕</button></header>
+      <div class="log-list"></div>
+    </div>
+
+    <div id="pov"><span class="pov-name"></span></div>
+    <div id="chapter-card"><div class="cc-inner"><span class="cc-name"></span><span class="cc-title"></span></div></div>
+
+    <div id="ending">
+      <div class="ending-title"><span class="he">HAPPY END</span><span class="he-sub"></span></div>
+      <div class="ending-score">
+        <p class="score-line"></p>
+        <div class="ending-btns">
+          <button class="btn" data-action="end-home">回主畫面</button>
+          <button class="btn primary" data-action="end-again">再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 共用 ───────── -->
+  <div id="cg-view"><img alt=""><span class="cg-hint">點擊繼續</span></div>
+
+  <div id="settings" class="panel">
+    <header class="sub-header"><h2>設定</h2><button class="icon-btn" data-action="close-settings" aria-label="關閉">✕</button></header>
+    <div class="settings-body">
+      <label class="row"><span>BGM 音量</span><input type="range" min="0" max="100" id="set-bgm"><output id="out-bgm"></output></label>
+      <label class="row"><span>音效音量</span><input type="range" min="0" max="100" id="set-sfx"><output id="out-sfx"></output></label>
+      <label class="row toggle"><span>全部靜音</span><input type="checkbox" id="set-mute"><i class="switch"></i></label>
+      <div class="row"><span>文字速度</span>
+        <div class="seg" id="set-speed">
+          <button data-v="slow">慢</button><button data-v="mid">中</button><button data-v="fast">快</button><button data-v="instant">瞬間</button>
+        </div>
+      </div>
+      <label class="row"><span>自動播放</span><input type="range" min="10" max="50" id="set-auto"><output id="out-auto"></output></label>
+      <button class="btn danger" id="btn-clear">清除存檔</button>
+      <p class="settings-note">進度、章節、回憶相簿與設定都存在這台裝置的瀏覽器裡。</p>
+    </div>
+  </div>
+
+  <!-- 程式沒有啟動時（例如被瀏覽器擋下本機程式檔）才會出現的說明，純 CSS 控制 -->
+  <div class="boot-notice">
+    <p><b>遊戲程式沒有啟動</b></p>
+    <p>這個瀏覽器擋下了本機的程式檔，所以只看得到畫面、不能玩。</p>
+    <p>請改用 <b>Chrome、Edge 或 Firefox</b> 直接開啟 index.html，或在這個資料夾開一個網頁伺服器：</p>
+    <code>python -m http.server 8765</code>
+    <p>再打開 http://localhost:8765/</p>
+  </div>
+
+  <div id="modal"><div class="modal-box"><p class="modal-msg"></p><div class="modal-btns"></div></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+  // 用網頁伺服器開啟時載入 ES modules；雙擊 index.html（file://）時，
+  // 瀏覽器會擋下跨檔 module，所以改載 tools/parse-script.mjs 產生的合併檔 js/bundle.js。
+  (function () {
+    function classic() { var s = document.createElement('script'); s.src = 'js/bundle.js'; document.body.appendChild(s); }
+    if (location.protocol === 'file:') { classic(); return; }
+    var m = document.createElement('script');
+    m.type = 'module'; m.src = 'js/main.js';
+    m.onerror = classic;
+    document.body.appendChild(m);
+  })();
+</script>
+</body>
+</html>

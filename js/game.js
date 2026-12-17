@@ -1,0 +1,939 @@
+// 遊戲進行中的一切：執行劇情事件、舞台、背景、手機、分割畫面、選項、存檔。
+import STORY from './story.js';
+import { audio } from './audio.js';
+import { loadKey, saveKey, removeKey } from './storage.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const ABORT = { abort: true };
+const SPEEDS = { slow: 70, mid: 38, fast: 16, instant: 0 };
+const PREF_SIDE = { yurou: 'L', lingling: 'R', orm: 'L', gen: 'L', aguo: 'R' };
+const CH_INDEX = Object.fromEntries(STORY.chapters.map((c, i) => [c.id, i]));
+const ALL_SPRITES = Object.values(STORY.characters).flatMap(c => c.sprites);
+
+export const spriteSrc = id => `assets/sprites/${id}.webp`;
+export const bgSrc = id => `assets/bg/${id}.jpg`;
+export const cgSrc = id => `assets/cg/${id}.jpg`;
+
+export function freshState(aff = 0) {
+  return {
+    chapter: STORY.chapters[0].id, idx: 0, aff,
+    bg: null, blur: 0, wake: 0, lampDim: false, black: false,
+    bgm: null, stage: {}, lastSprite: {}, spoke: {}, tick: 0,
+    split: false, interlude: false, snow: false,
+    phone: { open: false, contact: '', thread: '' }, threads: {},
+    log: [],
+  };
+}
+
+export function createGame(ui) {
+  // ui：{ ts, settings(), confirm(msg, ok, cancel), toast(msg), openSettings(), onExit(), onNewGame(), onStateChange() }
+  const el = {
+    game: $('#game'), play: $('#screen-play'), bgA: $('#bg-a'), bgB: $('#bg-b'), bgLayer: $('#bg-layer'), tint: $('#night-tint'),
+    stage: $('#stage'), split: $('#split'), snow: $('#snow'), vignette: $('#vignette'), blackout: $('#blackout'),
+    phone: $('#phone'), phoneContact: $('.phone-contact'), phoneMsgs: $('.phone-msgs'), phoneReplies: $('.phone-replies'),
+    dialog: $('#dialog'), name: $('.nameplate'), text: $('.dialog-text'), choices: $('#choices'),
+    aff: $('#affection'), affNum: $('.aff-num'), menu: $('#menu'), log: $('#log'), logList: $('.log-list'),
+    pov: $('#pov'), povName: $('.pov-name'), card: $('#chapter-card'), cardName: $('.cc-name'), cardTitle: $('.cc-title'),
+    cg: $('#cg-view'), cgImg: $('#cg-view img'), ending: $('#ending'), mute: $('#btn-mute'),
+  };
+  const slotEl = {};
+  document.querySelectorAll('#screen-play .slot').forEach(s => { slotEl[s.dataset.slot] = s; });
+
+  let state = freshState();
+  let session = 0;
+  let paused = 0;
+  let pending = null;        // 等待玩家前進：{ resolve, reject, wasRead, len }
+  let typing = null;         // 打字中：{ finish }
+  let cgWait = null;
+  let auto = false, skip = false;
+  let autoTimer = null;
+  let restoring = false;
+  let bgFront = el.bgA;
+  let snowAnim = null;
+  let lastWaiting = '';
+
+  // ───────────── 小工具 ─────────────
+  const T = ms => ms * ui.ts;
+  function wait(ms) {
+    const my = session;
+    return new Promise((res, rej) => setTimeout(() => (my === session ? res() : rej(ABORT)), T(ms)));
+  }
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  function setWaiting(kind) { lastWaiting = kind; el.game.dataset.waiting = kind; ui.onStateChange && ui.onStateChange(); }
+  const chapterOf = id => STORY.chapters[CH_INDEX[id]];
+
+  // ───────────── 存檔與進度 ─────────────
+  function persist(idx) {
+    state.idx = idx;
+    const copy = JSON.parse(JSON.stringify(state));
+    copy.log = copy.log.slice(-300);
+    saveKey('save', { v: 1, time: Date.now(), state: copy });
+    el.game.dataset.chapter = state.chapter;
+    el.game.dataset.idx = idx;
+  }
+  function markRead(chId, idx) {
+    const read = loadKey('read', {});
+    const arr = Array.isArray(read[chId]) ? read[chId] : [];
+    const was = arr.includes(idx);
+    if (!was) { arr.push(idx); read[chId] = arr; saveKey('read', read); }
+    return was;
+  }
+  function unlockChapter(id) {
+    const u = loadKey('unlocked', []);
+    if (!u.includes(id)) { u.push(id); saveKey('unlocked', u); }
+  }
+  function unlockCg(id) {
+    const u = loadKey('cgs', []);
+    if (!u.includes(id)) { u.push(id); saveKey('cgs', u); }
+  }
+
+  // ───────────── 背景 ─────────────
+  function setBg(id, filter, instant = false) {
+    state.bg = { id, filter: filter || null };
+    const next = bgFront === el.bgA ? el.bgB : el.bgA;
+    const prev = bgFront;
+    next.style.backgroundImage = `url("${bgSrc(id)}")`;
+    if (instant) {
+      next.style.transition = prev.style.transition = 'none';
+      next.classList.add('show'); prev.classList.remove('show');
+      void next.offsetWidth;
+      next.style.transition = prev.style.transition = '';
+    } else {
+      next.style.zIndex = 2; prev.style.zIndex = 1;
+      next.classList.add('show');
+      const my = session;
+      setTimeout(() => { if (my === session && bgFront === next) prev.classList.remove('show'); }, T(650));
+    }
+    bgFront = next;
+    el.tint.classList.toggle('night', state.bg.filter === 'night');
+    applyBgFilter();
+  }
+  function applyBgFilter() {
+    const f = state.bg ? state.bg.filter : null;
+    let b = f === 'night' ? 0.5 : f === 'dim' ? 0.8 : 1;
+    if (state.lampDim) b = 0.25;
+    const parts = [`brightness(${b})`];
+    if (f === 'night') parts.push('saturate(0.85)');
+    if (state.blur > 0) parts.push(`blur(${state.blur}px)`);
+    el.bgLayer.style.filter = parts.join(' ');
+    el.bgLayer.style.transform = state.blur > 0 ? 'scale(1.04)' : '';
+  }
+
+  // ───────────── 舞台與立繪 ─────────────
+  function poolFor(char) {
+    if (state.split) return char === 'yurou' ? ['B'] : ['TL', 'TR'];
+    return ['L', 'R'];
+  }
+  function placeChar(char) {
+    const pool = poolFor(char);
+    const here = pool.find(s => state.stage[s] && state.stage[s].char === char);
+    if (here) return here;
+    const prefSide = PREF_SIDE[char] || 'L';
+    const pref = pool.length === 1 ? pool[0] : pool.find(s => s.endsWith(prefSide));
+    if (!state.stage[pref]) return pref;
+    const free = pool.find(s => !state.stage[s]);
+    if (free) return free;
+    // 滿了：優先讓配角退場，否則讓最久沒說話的人退場
+    const ranked = pool.slice().sort((a, b) => {
+      const ca = state.stage[a].char, cb = state.stage[b].char;
+      const pa = ca === 'aguo' ? -1e9 : 0, pb = cb === 'aguo' ? -1e9 : 0;
+      return (pa + (state.spoke[ca] || 0)) - (pb + (state.spoke[cb] || 0));
+    });
+    return ranked[0];
+  }
+
+  function renderSlot(slot, data, { hop = false, instant = false } = {}) {
+    const host = slotEl[slot];
+    const cur = host.querySelector('.fig:not(.leave)');
+    if (!data) {
+      if (cur) leaveFig(cur, instant);
+      return;
+    }
+    const tall = STORY.characters[data.char] && STORY.characters[data.char].tall;
+    if (cur && cur.dataset.char === data.char) {
+      const wrap = cur.querySelector('.hop-wrap');
+      const imgs = wrap.querySelectorAll('img');
+      const img = imgs[imgs.length - 1];
+      if (!img || img.dataset.sprite !== data.sprite) {
+        const n = new Image();
+        n.src = spriteSrc(data.sprite); n.dataset.sprite = data.sprite; n.alt = '';
+        if (instant) { wrap.innerHTML = ''; wrap.appendChild(n); }
+        else {
+          // 新表情疊在舊表情上淡入，淡入完成後才拿掉舊的（不會閃白）
+          const older = [...imgs];
+          n.className = 'fading';
+          wrap.appendChild(n);
+          const show = () => {
+            requestAnimationFrame(() => n.classList.remove('fading'));
+            setTimeout(() => older.forEach(i => i.remove()), T(200));
+          };
+          (n.decode ? n.decode() : Promise.resolve()).then(show, show);
+        }
+      }
+      if (hop) { cur.classList.remove('hop'); void cur.offsetWidth; cur.classList.add('hop'); }
+      return;
+    }
+    if (cur) leaveFig(cur, instant);
+    const fig = document.createElement('div');
+    fig.className = 'fig' + (tall ? ' tall' : '') + (instant ? '' : ' enter');
+    fig.dataset.char = data.char;
+    const wrap = document.createElement('div'); wrap.className = 'hop-wrap';
+    const img = new Image(); img.src = spriteSrc(data.sprite); img.dataset.sprite = data.sprite; img.alt = '';
+    wrap.appendChild(img); fig.appendChild(wrap); host.appendChild(fig);
+    if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter')));
+    if (hop) fig.classList.add('hop');
+  }
+  function leaveFig(fig, instant) {
+    if (instant) { fig.remove(); return; }
+    fig.classList.add('leave');
+    setTimeout(() => fig.remove(), T(300));
+  }
+  function clearStage(instant = false) {
+    state.stage = {};
+    for (const s of Object.keys(slotEl)) renderSlot(s, null, { instant });
+  }
+  function renderStage(instant = true) {
+    for (const s of Object.keys(slotEl)) renderSlot(s, state.stage[s] || null, { instant });
+  }
+  function setSpeaking(char, half) {
+    document.querySelectorAll('#screen-play .fig:not(.leave)').forEach(f => {
+      const on = char && f.dataset.char === char;
+      f.classList.toggle('speaking', !!on);
+      f.classList.toggle('dim', !on);
+    });
+    if (state.split) {
+      $('.half.top').classList.toggle('dim', half === 'bottom');
+      $('.half.bottom').classList.toggle('dim', half === 'top');
+    }
+  }
+
+  // ───────────── 對話框與打字 ─────────────
+  function hideDialog() { el.dialog.classList.remove('show', 'done'); }
+  function typeText(text) {
+    const speed = skip ? 0 : SPEEDS[ui.settings().speed] ?? 38;
+    el.text.textContent = '';
+    if (!speed) { el.text.textContent = text; return Promise.resolve(); }
+    return new Promise(res => {
+      const t0 = performance.now();
+      let shown = 0, done = false;
+      const finish = () => { if (done) return; done = true; clearInterval(iv); el.text.textContent = text; typing = null; res(); };
+      const iv = setInterval(() => {
+        const n = Math.min(text.length, Math.floor((performance.now() - t0) / speed) + 1);
+        if (n !== shown) { shown = n; el.text.textContent = text.slice(0, n); }
+        if (n >= text.length) finish();
+      }, 16);
+      typing = { finish };
+    });
+  }
+  async function showText(text, { name = '', narr = false, wasRead = false } = {}) {
+    el.name.textContent = name;
+    el.dialog.classList.toggle('narr', narr);
+    el.dialog.classList.toggle('in-split', state.split);
+    el.dialog.classList.remove('done');
+    el.dialog.classList.add('show');
+    setWaiting('typing');
+    const my = session;
+    await typeText(text);
+    if (my !== session) throw ABORT;
+    el.dialog.classList.add('done');
+    await waitAdvance(wasRead, text.length);
+  }
+  function waitAdvance(wasRead, len) {
+    setWaiting('line');
+    return new Promise((resolve, reject) => {
+      pending = { resolve, reject, wasRead, len };
+      if (skip) {
+        if (wasRead) scheduleAdvance(70);
+        else { setSkip(false); ui.toast('已快轉到未讀的句子'); }
+      }
+      if (auto && !skip) scheduleAuto();
+    });
+  }
+  function scheduleAdvance(ms) {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if (!pending) return;
+      if (paused) { pending.resumeAuto = true; return; }
+      advance();
+    }, ms);
+  }
+  function scheduleAuto() {
+    if (!pending) return;
+    const s = ui.settings();
+    scheduleAdvance(s.auto * 100 + pending.len * 45);
+  }
+  function advance() {
+    if (!pending) return;
+    clearTimeout(autoTimer);
+    const p = pending; pending = null;
+    audio.sfx('pop');
+    p.resolve();
+  }
+
+  // ───────────── 玩家輸入 ─────────────
+  function onTap(e) {
+    if (!el.play.classList.contains('active')) return;
+    if (e && e.target.closest('#hud, #menu, #choices, .phone-replies, .panel, #modal, #ending .ending-score')) return;
+    if (el.menu.classList.contains('show')) { toggleMenu(false); return; }
+    if (paused) return;
+    if (cgWait) { const c = cgWait; cgWait = null; c(); return; }
+    if (typing) { typing.finish(); return; }
+    if (pending) advance();
+  }
+  el.play.addEventListener('click', onTap);
+  el.cg.addEventListener('click', () => { if (cgWait && el.play.classList.contains('active')) onTap(null); });
+  document.addEventListener('keydown', e => {
+    if (!el.play.classList.contains('active')) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      if ($('#modal').classList.contains('show') || $('#settings').classList.contains('show') || el.log.classList.contains('show')) return;
+      e.preventDefault();
+      onTap(null);
+    } else if (e.key === 'Escape') {
+      if (el.log.classList.contains('show')) closeLog();
+      else if (el.menu.classList.contains('show')) toggleMenu(false);
+    }
+  });
+
+  function pause() { paused++; clearTimeout(autoTimer); }
+  function resume() {
+    paused = Math.max(0, paused - 1);
+    if (!paused && pending) {
+      if (skip && pending.wasRead) scheduleAdvance(70);
+      else if (auto) scheduleAuto();
+    }
+  }
+
+  // ───────────── HUD、選單、紀錄 ─────────────
+  function setAff(n, animate) {
+    el.affNum.textContent = n;
+    el.game.dataset.aff = n;
+    if (!animate) return;
+    el.aff.classList.remove('pop'); void el.aff.offsetWidth; el.aff.classList.add('pop');
+    const f = document.createElement('span');
+    f.className = 'aff-float'; f.textContent = `♥ +${animate}`;
+    el.aff.appendChild(f);
+    setTimeout(() => f.remove(), 1500);
+    audio.sfx('love');
+  }
+  function toggleMenu(show) {
+    const on = show ?? !el.menu.classList.contains('show');
+    if (on === el.menu.classList.contains('show')) return;
+    el.menu.classList.toggle('show', on);
+    if (on) { pause(); syncMenu(); } else resume();
+  }
+  function syncMenu() {
+    el.menu.querySelector('[data-menu="auto"] .state').textContent = auto ? 'ON' : 'OFF';
+    el.menu.querySelector('[data-menu="skip"] .state').textContent = skip ? 'ON' : 'OFF';
+    el.play.classList.toggle('auto', auto);
+    el.play.classList.toggle('skip', skip);
+  }
+  function setAuto(v) { auto = v; if (v) skip = false; syncMenu(); }
+  function setSkip(v) { skip = v; if (v) auto = false; syncMenu(); if (v && typing) typing.finish(); }
+  function openLog() {
+    el.logList.innerHTML = '';
+    if (!state.log.length) el.logList.innerHTML = '<p class="log-empty">還沒有對話紀錄</p>';
+    for (const item of state.log) {
+      const d = document.createElement('div');
+      d.className = `log-item ${item.k}`;
+      if (item.n) { const b = document.createElement('b'); b.textContent = item.n; d.appendChild(b); }
+      d.appendChild(document.createTextNode(item.t));
+      el.logList.appendChild(d);
+    }
+    el.log.classList.add('show');
+    el.logList.scrollTop = el.logList.scrollHeight;
+    pause();
+  }
+  function closeLog() { if (el.log.classList.contains('show')) { el.log.classList.remove('show'); resume(); } }
+  function addLog(k, n, t) {
+    if (restoring) return;
+    state.log.push({ k, n, t });
+    if (state.log.length > 400) state.log.shift();
+  }
+
+  el.menu.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const what = b.dataset.menu;
+    toggleMenu(false);
+    if (what === 'log') openLog();
+    else if (what === 'auto') { setAuto(!auto); if (auto && pending) scheduleAuto(); ui.toast(auto ? '自動播放：開' : '自動播放：關'); }
+    else if (what === 'skip') { setSkip(!skip); if (skip && pending && pending.wasRead) scheduleAdvance(70); ui.toast(skip ? '快轉已讀的句子' : '快轉：關'); }
+    else if (what === 'settings') { pause(); ui.openSettings(() => resume()); }
+    else if (what === 'home') askHome();
+  });
+  $('#btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.sfx('pop'); toggleMenu(); });
+  $('#btn-home').addEventListener('click', e => { e.stopPropagation(); askHome(); });
+  el.mute.addEventListener('click', e => { e.stopPropagation(); ui.toggleMute(); });
+  el.log.querySelector('[data-action="close-log"]').addEventListener('click', closeLog);
+  el.ending.querySelector('[data-action="end-home"]').addEventListener('click', () => { audio.sfx('ding'); exit(); });
+  el.ending.querySelector('[data-action="end-again"]').addEventListener('click', () => { audio.sfx('ding'); ui.onNewGame(); });
+
+  async function askHome() {
+    if (el.ending.classList.contains('score-on')) { exit(); return; }
+    toggleMenu(false);
+    pause();
+    const yes = await ui.confirm('要回到主畫面嗎？目前進度已自動儲存。', '回主畫面', '繼續遊戲');
+    if (yes) exit(); else resume();
+  }
+
+  // ───────────── 疊層：章節卡、視角切換、CG ─────────────
+  async function chapterCard(ch) {
+    el.cardName.textContent = ch.name;
+    el.cardTitle.textContent = ch.title;
+    el.card.classList.add('on');
+    await wait(1200);
+    el.card.classList.remove('on');
+    await wait(300);
+  }
+  async function showCg(id, { unlock = true } = {}) {
+    hideDialog();
+    el.cgImg.src = cgSrc(id);
+    el.cg.classList.add('show');
+    await nextFrame();
+    el.cg.classList.add('visible');
+    if (unlock) unlockCg(id);
+    setWaiting('cg');
+    await wait(1200);
+    await new Promise(res => { cgWait = res; });
+    el.cg.classList.remove('visible');
+    await wait(500);
+    el.cg.classList.remove('show');
+  }
+
+  // ───────────── 手機 ─────────────
+  function renderPhone() {
+    el.phoneContact.textContent = state.phone.contact;
+    el.phoneMsgs.innerHTML = '';
+    const msgs = state.threads[state.phone.thread] || [];
+    for (const m of msgs.slice(-4)) el.phoneMsgs.appendChild(msgEl(m, true));
+  }
+  function msgEl(m, older) {
+    const d = document.createElement('div');
+    d.className = `msg ${m.me ? 'me' : 'them'}${older ? ' older' : ''}`;
+    d.textContent = m.text;
+    return d;
+  }
+  async function openPhone(contact, thread) {
+    if (state.phone.open && state.phone.thread === thread) return;
+    if (state.phone.open) await closePhone();
+    state.phone = { open: true, contact, thread };
+    renderPhone();
+    el.phone.classList.remove('leaving', 'with-replies');
+    el.phone.classList.add('show');
+    el.game.dataset.phone = thread;
+    audio.sfx('whoosh');
+    await wait(550);
+  }
+  async function closePhone() {
+    if (!state.phone.open) return;
+    state.phone = { open: false, contact: '', thread: '' };
+    el.phone.classList.add('leaving');
+    el.phoneReplies.classList.remove('show');
+    el.game.dataset.phone = '';
+    await wait(500);
+    el.phone.classList.remove('show', 'leaving', 'with-replies');
+  }
+  function pushMsg(thread, m) {
+    (state.threads[thread] = state.threads[thread] || []).push(m);
+    const node = msgEl(m, false);
+    el.phoneMsgs.appendChild(node);
+    while (el.phoneMsgs.children.length > 6) el.phoneMsgs.firstChild.remove();
+    return node;
+  }
+
+  // ───────────── 分割畫面 ─────────────
+  async function enterSplit(instant = false) {
+    clearStage(instant);
+    state.split = true;
+    el.split.querySelector('.top .half-bg').style.backgroundImage = `url("${bgSrc(state.bg ? state.bg.id : 'sougetsu_room')}")`;
+    el.split.querySelector('.bottom .half-bg').style.backgroundImage = `url("${bgSrc('living_room_night')}")`;
+    el.game.dataset.split = '1';
+    if (instant) { el.split.classList.add('on'); return; }
+    el.split.classList.add('entering', 'on');
+    audio.sfx('whoosh');
+    await nextFrame();
+    el.split.classList.remove('entering');
+    await wait(750);
+  }
+  async function exitSplit() {
+    clearStage();
+    el.split.classList.add('entering');
+    await wait(700);
+    el.split.classList.remove('on', 'entering');
+    $('.half.top').classList.remove('dim'); $('.half.bottom').classList.remove('dim');
+    state.split = false;
+    el.game.dataset.split = '';
+  }
+
+  // ───────────── 飄雪 ─────────────
+  function setSnow(on) {
+    state.snow = on;
+    el.snow.classList.toggle('on', on);
+    if (on && !snowAnim) startSnow();
+  }
+  function startSnow() {
+    const c = el.snow, g = c.getContext('2d');
+    const flakes = [];
+    let w = 0, h = 0, last = performance.now();
+    const fit = () => { const r = c.getBoundingClientRect(); const d = Math.min(2, window.devicePixelRatio || 1); w = c.width = Math.max(1, r.width * d); h = c.height = Math.max(1, r.height * d); };
+    fit();
+    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.2, s: 0.02 + Math.random() * 0.05, p: Math.random() * 6.28 });
+    const step = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!state.snow && !c.classList.contains('on')) { snowAnim = null; g.clearRect(0, 0, w, h); return; }
+      if (c.width !== Math.round(c.getBoundingClientRect().width * Math.min(2, window.devicePixelRatio || 1))) fit();
+      g.clearRect(0, 0, w, h);
+      const k = w / 390;
+      for (const f of flakes) {
+        f.y += f.s * dt * 2.2; f.p += dt * 1.3;
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        const x = (f.x + Math.sin(f.p) * 0.012) * w, y = f.y * h;
+        g.beginPath(); g.fillStyle = `rgba(255,255,255,${0.55 + f.r / 6})`;
+        g.arc(x, y, f.r * k, 0, 6.283); g.fill();
+      }
+      snowAnim = requestAnimationFrame(step);
+    };
+    snowAnim = requestAnimationFrame(step);
+  }
+
+  // ───────────── 事件執行 ─────────────
+  async function doScene(ev, instant) {
+    clearStage(instant);
+    hideDialog();
+    state.black = false; state.lampDim = false;
+    el.blackout.classList.remove('on');
+    state.blur = ev.wake ? 6 : 0;
+    state.wake = ev.wake ? 3 : 0;
+    el.bgLayer.classList.remove('waking');
+    setBg(ev.bg, ev.filter, instant);
+    if (ev.bgm) { state.bgm = ev.bgm; audio.play(ev.bgm); }
+    el.game.dataset.bg = ev.bg;
+    if (!instant) await wait(650);
+  }
+
+  async function doPov(ch, idx, ev) {
+    hideDialog();
+    if (ev.mode === 'split') { await enterSplit(); return idx + 1; }
+    if (ev.mode === 'splitEnd') { await exitSplit(); return idx + 1; }
+    const short = ev.mode === 'short';
+    el.pov.classList.toggle('corner', short);
+    el.povName.textContent = ev.name || '';
+    el.pov.classList.add('on');
+    await wait(short ? 350 : 550);
+    clearStage(true);
+    if (state.phone.open) { state.phone.open = false; el.phone.classList.remove('show', 'leaving'); }
+    state.interlude = short;
+    el.vignette.classList.toggle('on', short);
+    el.pov.classList.add('name');
+    // 黑幕底下先把下一個場景換好
+    let next = idx + 1;
+    if (ch.events[next] && ch.events[next].t === 'scene') { await doScene(ch.events[next], true); next++; }
+    await wait(short ? 700 : 1300);
+    el.pov.classList.remove('name');
+    await wait(200);
+    el.pov.classList.remove('on');
+    await wait(450);
+    return next;
+  }
+
+  async function doEffect(ev) {
+    hideDialog();
+    switch (ev.kind) {
+      case 'phoneBuzz':
+        el.play.classList.remove('shake'); void el.play.offsetWidth; el.play.classList.add('shake');
+        audio.sfx('buzz');
+        try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch { /* 不支援就略過 */ }
+        await wait(320);
+        el.play.classList.remove('shake');
+        await openPhone('語柔 🐣', 'yurou');
+        break;
+      case 'fadeBlack':
+        if (ev.lamp) {
+          state.lampDim = true; applyBgFilter();
+          await wait(700);
+          audio.sfx('click');
+        }
+        if (ev.bgmFade) { audio.fadeOut(1.2); state.bgm = null; }
+        state.black = true;
+        el.blackout.classList.add('on');
+        await wait(1100);
+        break;
+      case 'cg':
+        await showCg(ev.cg);
+        break;
+      case 'shake':
+        el.play.classList.add('shake'); await wait(320); el.play.classList.remove('shake');
+        break;
+      case 'flash':
+        el.blackout.style.background = '#fff'; el.blackout.classList.add('on'); await wait(400);
+        el.blackout.classList.remove('on'); await wait(600); el.blackout.style.background = '';
+        break;
+      default: break;
+    }
+  }
+
+  function wakeStep() {
+    if (state.wake > 0) {
+      state.wake--;
+      state.blur = Math.round((6 * state.wake) / 3);
+      el.bgLayer.classList.add('waking');
+      applyBgFilter();
+    }
+  }
+
+  async function doSpeech(ch, idx, ev) {
+    if (state.phone.open && ev.t !== 'phone' && state.phone.thread === 'orm') await closePhone();
+    wakeStep();
+    state.tick++;
+    let half = null;
+    if (ev.t === 'line' && ev.char) {
+      const slot = placeChar(ev.char);
+      const sprite = ev.sprite || state.lastSprite[ev.char] || STORY.characters[ev.char].defaultSprite;
+      state.lastSprite[ev.char] = sprite;
+      state.spoke[ev.char] = state.tick;
+      state.stage[slot] = { char: ev.char, sprite };
+      renderSlot(slot, state.stage[slot], { hop: !!ev.hop && !restoring });
+      half = ev.char === 'yurou' ? 'bottom' : 'top';
+      setSpeaking(ev.char, half);
+    } else {
+      half = ev.t === 'narr' ? (ev.who === '語柔' ? 'bottom' : 'top') : 'top';
+      setSpeaking(null, half);
+    }
+    el.game.dataset.stage = JSON.stringify(state.stage);
+    persist(idx);
+    const wasRead = markRead(ch.id, idx);
+    if (ev.t === 'phone') {
+      addLog('phone', ev.from, ev.text);
+      await openPhone(ev.from, ev.from === 'Orm' ? 'orm' : ev.from);
+      hideDialog();
+      el.phoneReplies.innerHTML = '<p class="hint">點擊畫面繼續 ▼</p>';
+      el.phoneReplies.classList.add('show');
+      if (!restoring) {
+        const typingBubble = pushMsg(state.phone.thread, { me: false, text: '・・・' });
+        typingBubble.classList.add('typing');
+        state.threads[state.phone.thread].pop();
+        await wait(skip ? 100 : 650);
+        typingBubble.remove();
+      }
+      const already = (state.threads[state.phone.thread] || []).some(m => m.text === ev.text);
+      if (!already) { pushMsg(state.phone.thread, { me: false, text: ev.text }); audio.sfx('sent'); }
+      else if (restoring) renderPhone();
+      restoring = false;
+      await waitAdvance(wasRead, ev.text.length);
+      el.phoneReplies.classList.remove('show');
+      return idx + 1;
+    }
+    if (ev.t === 'narr') addLog('narr', '', ev.text);
+    else addLog('line', ev.who, `「${ev.text}」`);
+    restoring = false;
+    await showText(ev.text, { name: ev.t === 'line' ? ev.who : '', narr: ev.t === 'narr', wasRead });
+    return idx + 1;
+  }
+
+  async function doChoice(ch, idx, ev) {
+    hideDialog();
+    persist(idx);
+    restoring = false;
+    if (skip) { setSkip(false); }
+    const msgMode = ev.tag === '語柔的訊息';
+    const inSplit = ev.tag === '語柔的回答' && state.split;
+    if (msgMode) {
+      if (!state.phone.open || state.phone.thread !== 'yurou') {
+        audio.sfx('buzz');
+        try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch { /* 略過 */ }
+        await openPhone('語柔 🐣', 'yurou');
+      }
+    }
+    if (inSplit) setSpeaking(null, 'bottom');
+    const pick = await new Promise(resolve => {
+      const host = msgMode ? el.phoneReplies : el.choices;
+      host.innerHTML = '';
+      if (msgMode) {
+        el.phone.classList.add('with-replies');
+        const h = document.createElement('p'); h.className = 'hint'; h.textContent = ev.q; host.appendChild(h);
+      } else {
+        const q = document.createElement('div'); q.className = 'question'; q.textContent = ev.q; host.appendChild(q);
+      }
+      el.choices.classList.toggle('in-split', inSplit);
+      ev.options.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = msgMode ? 'reply-btn' : 'choice-btn';
+        b.dataset.choice = o.key;
+        if (msgMode) {
+          b.textContent = o.msg;
+          if (o.attach) { const a = document.createElement('span'); a.className = 'att'; a.textContent = `📎 ${o.attach}`; b.appendChild(a); }
+        } else b.textContent = o.text;
+        b.addEventListener('click', e => {
+          e.stopPropagation();
+          if (paused || host.dataset.locked) return;
+          host.dataset.locked = '1';
+          b.classList.add('picked');
+          host.querySelectorAll('button').forEach(x => { if (x !== b) x.classList.add('faded'); });
+          audio.sfx('ding');
+          resolve(i);
+        });
+        host.appendChild(b);
+      });
+      delete host.dataset.locked;
+      host.classList.add('show');
+      setWaiting('choice');
+    });
+    const opt = ev.options[pick];
+    addLog('choice', '', msgMode ? `📱「${opt.msg}」` : opt.text);
+    await wait(260);
+    el.choices.classList.remove('show', 'in-split');
+    el.phoneReplies.classList.remove('show');
+    el.choices.innerHTML = '';
+    el.phoneReplies.innerHTML = '';
+    el.phone.classList.remove('with-replies');
+    state.aff += opt.score;
+    setAff(state.aff, opt.score);
+    if (msgMode) {
+      await wait(200);
+      pushMsg('yurou', { me: true, text: opt.msg });
+      audio.sfx('sent');
+      if (opt.attach) {
+        await wait(350);
+        const node = document.createElement('div'); node.className = 'msg me photo';
+        node.innerHTML = '<div class="ph">🐣<small>自拍．抱著明太子</small></div>';
+        el.phoneMsgs.appendChild(node);
+        state.threads.yurou.push({ me: true, text: '📷 抱著明太子的自拍' });
+      }
+      const st = document.createElement('div'); st.className = 'msg-status'; st.textContent = '已送出 ✓';
+      el.phoneMsgs.appendChild(st);
+      await wait(1000);
+    } else {
+      await wait(400);
+    }
+    return opt.start;
+  }
+
+  async function doEnding() {
+    hideDialog();
+    setWaiting('ending');
+    if (state.phone.open) await closePhone();
+    el.blackout.classList.add('on');
+    audio.play(STORY.ending.bgm, 2);
+    state.bgm = STORY.ending.bgm;
+    await wait(1100);
+    clearStage(true);
+    if (state.split) { el.split.classList.remove('on'); state.split = false; }
+    state.interlude = false; el.vignette.classList.remove('on');
+    state.lampDim = false; state.blur = 0;
+    setBg(STORY.ending.bg, null, true);
+    el.game.dataset.bg = STORY.ending.bg;
+    setSnow(true);
+    el.blackout.classList.remove('on');
+    state.black = false;
+    el.play.classList.add('no-hud');
+    $('.he', el.ending).textContent = STORY.ending.title;
+    $('.he-sub', el.ending).textContent = STORY.ending.subtitle;
+    el.ending.className = 'show';
+    await nextFrame();
+    el.ending.classList.add('title-on');
+    await wait(1800);
+    await tapOrWait(2500);
+
+    // 依好感度顯示彩蛋台詞
+    const eggs = STORY.ending.eggs;
+    const aff = state.aff;
+    const egg = eggs.find(e => aff >= e.min && aff <= e.max) || (aff > eggs[0].max ? eggs[0] : eggs[eggs.length - 1]);
+    el.ending.classList.add('raised');
+    await wait(500);
+    const char = egg.char || 'yurou';
+    const sprite = egg.sprite || STORY.characters[char].defaultSprite;
+    state.stage = { L: null };
+    state.stage[PREF_SIDE[char] === 'R' ? 'R' : 'L'] = { char, sprite };
+    renderStage(false);
+    setSpeaking(egg.t === 'line' ? char : null);
+    addLog(egg.t, egg.t === 'line' ? egg.who : '', egg.text);
+    await showText(egg.text, { name: egg.t === 'line' ? egg.who : '', narr: egg.t === 'narr' });
+    hideDialog();
+    if (egg.cg) await showCg(egg.cg);
+    clearStage();
+
+    // 破關：解鎖全部章節，清掉進行中的存檔
+    saveKey('cleared', true);
+    saveKey('unlocked', STORY.chapters.map(c => c.id));
+    removeKey('save');
+    $('.score-line', el.ending).innerHTML = `<span class="heart">♥</span> 玲玲好感度 ${aff} / ${STORY.maxScore}`;
+    el.ending.classList.add('score-on');
+    setWaiting('ending-score');
+  }
+  function tapOrWait(ms) {
+    return new Promise(res => {
+      const my = session;
+      const t = setTimeout(() => { cgWait = null; res(); }, T(ms));
+      cgWait = () => { clearTimeout(t); if (my === session) res(); };
+    });
+  }
+
+  async function exec(ch, idx) {
+    const ev = ch.events[idx];
+    el.game.dataset.idx = idx;
+    switch (ev.t) {
+      case 'scene': await doScene(ev, false); return idx + 1;
+      case 'bg':
+        setBg(ev.bg, ev.filter, false);
+        el.game.dataset.bg = ev.bg;
+        await wait(650);
+        return idx + 1;
+      case 'snow': setSnow(ev.on); return idx + 1;
+      case 'pov': return doPov(ch, idx, ev);
+      case 'effect': await doEffect(ev); return idx + 1;
+      case 'merge': if (ev.closePhone) await closePhone(); return idx + 1;
+      case 'phoneClose': await closePhone(); return idx + 1;
+      case 'goto': return ev.to;
+      case 'choice': return doChoice(ch, idx, ev);
+      case 'line': case 'narr': case 'phone': return doSpeech(ch, idx, ev);
+      case 'ending': await doEnding(); return ch.events.length;
+      default: console.warn('未知事件', ev); return idx + 1;
+    }
+  }
+
+  async function chapterStart(ch) {
+    unlockChapter(ch.id);
+    const snaps = loadKey('snapshots', {});
+    snaps[ch.id] = state.aff;
+    saveKey('snapshots', snaps);
+    state.chapter = ch.id;
+    el.game.dataset.chapter = ch.id;
+    hideDialog();
+    if (state.phone.open) await closePhone();
+    clearStage();
+    state.interlude = false; el.vignette.classList.remove('on');
+    persist(0);
+    await chapterCard(ch);
+  }
+
+  async function run(chIdx, idx, resumed) {
+    const my = ++session;
+    try {
+      while (chIdx < STORY.chapters.length) {
+        const ch = STORY.chapters[chIdx];
+        if (idx === 0 && !resumed) await chapterStart(ch);
+        resumed = false;
+        while (idx < ch.events.length) {
+          if (my !== session) return;
+          idx = await exec(ch, idx);
+        }
+        if (ch.events.some(e => e.t === 'ending')) return;
+        chIdx++; idx = 0;
+      }
+    } catch (e) {
+      if (e !== ABORT) { console.error(e); throw e; }
+    }
+  }
+
+  // ───────────── 畫面還原 ─────────────
+  function resetView() {
+    session++;
+    if (pending) { pending = null; }
+    if (typing) typing = null;
+    cgWait = null;
+    clearTimeout(autoTimer);
+    paused = 0;
+    auto = false; skip = false; syncMenu();
+    toggleMenu(false);
+    el.menu.classList.remove('show');
+    el.log.classList.remove('show');
+    el.choices.classList.remove('show', 'in-split'); el.choices.innerHTML = '';
+    hideDialog();
+    el.phone.classList.remove('show', 'leaving', 'with-replies'); el.phoneReplies.classList.remove('show');
+    el.split.classList.remove('on', 'entering');
+    $('.half.top').classList.remove('dim'); $('.half.bottom').classList.remove('dim');
+    el.pov.classList.remove('on', 'name'); el.card.classList.remove('on');
+    el.cg.classList.remove('show', 'visible');
+    el.ending.className = '';
+    el.play.classList.remove('no-hud', 'shake');
+    el.blackout.classList.remove('on');
+    el.vignette.classList.remove('on');
+    el.snow.classList.remove('on');
+    el.bgA.classList.remove('show'); el.bgB.classList.remove('show');
+    el.bgLayer.style.filter = ''; el.bgLayer.style.transform = '';
+    el.tint.classList.remove('night');
+    for (const s of Object.values(slotEl)) s.innerHTML = '';
+    for (const k of ['chapter', 'idx', 'bg', 'split', 'phone', 'stage', 'waiting']) delete el.game.dataset[k];
+    lastWaiting = '';
+  }
+
+  function applyState() {
+    if (state.bg) { setBg(state.bg.id, state.bg.filter, true); el.game.dataset.bg = state.bg.id; }
+    applyBgFilter();
+    if (state.split) {
+      el.split.querySelector('.top .half-bg').style.backgroundImage = `url("${bgSrc(state.bg ? state.bg.id : 'sougetsu_room')}")`;
+      el.split.querySelector('.bottom .half-bg').style.backgroundImage = `url("${bgSrc('living_room_night')}")`;
+      el.split.classList.add('on'); el.game.dataset.split = '1';
+    }
+    renderStage(true);
+    setSpeaking(null);
+    el.vignette.classList.toggle('on', state.interlude);
+    el.blackout.classList.toggle('on', state.black);
+    if (state.snow) setSnow(true);
+    if (state.phone.open) {
+      renderPhone();
+      el.phone.classList.add('show');
+      el.game.dataset.phone = state.phone.thread;
+    }
+    setAff(state.aff, 0);
+    if (state.bgm) audio.play(state.bgm); else audio.fadeOut(0.5);
+  }
+
+  function exit() {
+    resetView();
+    ui.onExit();
+  }
+
+  // ───────────── 對外 ─────────────
+  return {
+    newGame() {
+      resetView();
+      state = freshState(0);
+      setAff(0, 0);
+      run(0, 0, false);
+    },
+    startChapter(chId) {
+      resetView();
+      const ch = chapterOf(chId);
+      const snaps = loadKey('snapshots', {});
+      const aff = typeof snaps[chId] === 'number' ? snaps[chId] : ch.minBefore;
+      state = freshState(aff);
+      state.chapter = chId;
+      setAff(aff, 0);
+      run(CH_INDEX[chId], 0, false);
+      return aff;
+    },
+    resume(save) {
+      resetView();
+      state = { ...freshState(), ...save.state };
+      const chIdx = CH_INDEX[state.chapter];
+      if (chIdx == null) return false;
+      applyState();
+      restoring = true;
+      el.game.dataset.chapter = state.chapter;
+      run(chIdx, state.idx || 0, true);
+      return true;
+    },
+    stop() { resetView(); },
+    syncMute(muted) { el.mute.textContent = muted ? '🔇' : '🔊'; },
+    preload() {
+      for (const s of ALL_SPRITES) { const i = new Image(); i.src = spriteSrc(s); }
+      const bgs = new Set(STORY.chapters.flatMap(c => c.events.filter(e => e.bg).map(e => e.bg)));
+      for (const b of bgs) { const i = new Image(); i.src = bgSrc(b); }
+    },
+    debug() {
+      return {
+        chapter: state.chapter, idx: state.idx, aff: state.aff, bg: state.bg, bgm: state.bgm,
+        stage: state.stage, split: state.split, phone: state.phone.open ? state.phone.thread : null,
+        waiting: lastWaiting, black: state.black, snow: state.snow, interlude: state.interlude,
+        dom: {
+          sprites: [...document.querySelectorAll('#screen-play .fig:not(.leave)')].map(f => {
+            const imgs = f.querySelectorAll('img');
+            return { slot: f.parentElement.dataset.slot, char: f.dataset.char, sprite: imgs.length ? imgs[imgs.length - 1].dataset.sprite : null };
+          }),
+          dialog: el.dialog.classList.contains('show') ? el.text.textContent : null,
+          name: el.name.textContent,
+        },
+      };
+    },
+  };
+}

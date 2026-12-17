@@ -1,0 +1,8 @@
+# 只公開遊戲本身：製作指令、劇本、工具、截圖和本機設定不上傳
+PROMPT.md
+README.md
+script.md
+tools/
+screenshots/
+.claude/
+node_modules/
