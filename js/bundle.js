@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T09:25:17.330Z
+// 產生時間：2026-12-17T09:43:48.061Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -3876,6 +3876,9 @@ function createGame(ui) {
     back: $('#btn-back'), loading: $('#loading'), loadingNum: $('#loading .ld-num'),
     cg: $('#cg-view'), cgImg: $('#cg-view img'), ending: $('#ending'), mute: $('#btn-mute'),
   };
+  // 對話框裡有沒有字，記在 #screen-play 上（手機的位置跟著它變；只用來擋人物下緣的空白框不算）
+  new MutationObserver(() => el.play.classList.toggle('dialog-on', el.dialog.classList.contains('show') && !el.dialog.classList.contains('idle')))
+    .observe(el.dialog, { attributes: true, attributeFilter: ['class'] });
   const slotEl = {};
   document.querySelectorAll('#screen-play .slot').forEach(s => { slotEl[s.dataset.slot] = s; });
 
@@ -4346,7 +4349,8 @@ function createGame(ui) {
   }
   function msgEl(m, older) {
     const d = document.createElement('div');
-    d.className = `msg ${m.me ? 'me' : 'them'}${older ? ' older' : ''}`;
+    // 這是玲玲的手機：訊息都是對方（語柔、Orm）傳來的，一律放左邊
+    d.className = `msg them${older ? ' older' : ''}`;
     if (m.photo || m.text === '📷 抱著明太子的自拍') {
       d.classList.add('photo');
       const img = new Image(); img.className = 'ph-img'; img.src = SELFIE_YUROU; img.alt = '語柔的自拍：抱著明太子';
@@ -4365,8 +4369,11 @@ function createGame(ui) {
     audio.sfx('whoosh');
     // 傳訊息時：人物和背景淡淡退到後面，畫面只留手機；人物淡完才收掉空的對話框
     el.play.classList.add('phone-on');
-    await wait(550);
-    syncDialog();
+    // 手機一路滑到畫面正中間；人物淡完以後才收起空白的對話框，下緣不會露出來
+    if (el.dialog.classList.contains('show')) { el.dialog.classList.add('idle'); el.dialog.classList.remove('done'); el.name.textContent = ''; el.text.textContent = ''; }
+    await wait(420);
+    hideDialog();
+    await wait(130);
   }
   async function closePhone() {
     if (!state.phone.open) return;
@@ -4645,16 +4652,14 @@ function createGame(ui) {
     setAff(state.aff, opt.score);
     if (msgMode) {
       await wait(200);
-      pushMsg('yurou', { me: true, text: opt.msg });
+      pushMsg('yurou', { me: false, text: opt.msg });
       audio.sfx('sent');
       if (opt.attach) {
         await wait(350);
-        const m = { me: true, photo: 'selfie', text: '📷 抱著明太子的自拍' };
+        const m = { me: false, photo: 'selfie', text: '📷 抱著明太子的自拍' };
         el.phoneMsgs.appendChild(msgEl(m, false));
         state.threads.yurou.push(m);
       }
-      const st = document.createElement('div'); st.className = 'msg-status'; st.textContent = '已送出 ✓';
-      el.phoneMsgs.appendChild(st);
       await wait(1000);
     } else {
       await wait(400);

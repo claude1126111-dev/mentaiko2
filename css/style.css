@@ -156,7 +156,7 @@ button { font-family: inherit; color: inherit; }
 [data-char="lingling"] { --himg: 72.76; --topcm: 168.2; }
 [data-char="yurou"]    { --himg: 60.97; --topcm: 162.2; }
 [data-char="gen"]      { --himg: 72.76; --topcm: 168.2; }
-[data-char="orm"]      { --himg: 96; --topcm: 168.55; --cutp: 78%; }  /* Orm 的臉畫得比玲玲大約一成三，整張縮成 88%，頭頂一樣高；圖畫到大腿，只露到腰線，下緣收在對話框裡 */
+[data-char="orm"]      { --himg: 104; --topcm: 168.55; --cutp: 73%; }  /* Orm 的臉比玲玲窄、下巴比較長：整張縮成約 95%，臉的寬度和玲玲差不多；頭頂一樣高；只露到腰線，下緣收在對話框裡 */
 [data-char="aguo"]     { --himg: 93; --topcm: 185; }
 #stage { --S: 0.7422cqh; --floor: 156.84cqh; }
 .half.top { --S: 0.55cqh; --floor: 100.5cqh; }
@@ -283,17 +283,28 @@ button { font-family: inherit; color: inherit; }
 #choices.in-split .choice-btn { padding: 0.7em 1em; font-size: max(16px, 4.2cqw); line-height: 1.45; }
 
 /* ───────── 手機聊天介面 ───────── */
-#phone { position: absolute; left: 50%; top: 9cqh; width: 68cqw; height: 58cqh; margin-left: -34cqw; transform: translateY(120cqh) rotate(4deg); transition: transform calc(550ms * var(--ts)) cubic-bezier(.25, .9, .3, 1.05); pointer-events: none; z-index: 3; }
+#phone { position: absolute; left: 50%; top: 8cqh; width: 68cqw; height: 64cqh; margin-left: -34cqw; transform: translateY(120cqh) rotate(4deg); transition: transform calc(550ms * var(--ts)) cubic-bezier(.25, .9, .3, 1.05), top calc(450ms * var(--ts)) cubic-bezier(.3, .8, .3, 1); pointer-events: none; z-index: 5; }
+/* 沒有對話框時，手機移到畫面正中間；有台詞或旁白時再滑回上方，讓出對話框的位置 */
+#screen-play:not(.dialog-on) #phone { top: 18cqh; }
+#screen-play:not(.dialog-on) #phone.with-replies { top: 14cqh; }
 #phone.show { transform: none; }
 #phone.leaving { transform: translateY(120cqh) rotate(-3deg); transition-timing-function: cubic-bezier(.6, 0, .8, .4); }
-.phone-frame { position: absolute; inset: 0; border-radius: 7cqw; background: #2D2326; padding: 1.6cqw; box-shadow: 0 2cqh 5cqh rgba(0, 0, 0, 0.5), inset 0 0 0 0.5cqw #4F4246; display: flex; flex-direction: column; overflow: hidden; }
-.phone-notch { position: absolute; top: 1.6cqw; left: 50%; width: 22cqw; height: 2.2cqh; margin-left: -11cqw; background: #2D2326; border-radius: 0 0 3cqw 3cqw; z-index: 2; }
-.phone-header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 3.2cqh 4cqw 1.2cqh; background: #FFF3F5; border-radius: 5.5cqw 5.5cqw 0 0; border-bottom: 1px solid #F3D3DA; font-weight: 700; font-size: max(16px, 4.2cqw); }
+/* 手機：外框和螢幕都是大圓角，上方是膠囊形的鏡頭島 */
+.phone-frame { position: absolute; inset: 0; border-radius: 12cqw; background: linear-gradient(160deg, #3A2F33, #261E21); padding: 1.8cqw; box-shadow: 0 2cqh 5cqh rgba(0, 0, 0, 0.45), inset 0 0 0 0.45cqw #54464B, inset 0 0 0 0.7cqw rgba(255, 255, 255, 0.06); }
+.phone-screen { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 10.2cqw; background: #FDEFF2; }
+.phone-notch { position: absolute; top: 1.3cqh; left: 50%; width: 17cqw; height: 2.3cqh; margin-left: -8.5cqw; background: #1F181B; border-radius: 999px; z-index: 2; }
+.phone-header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4.4cqh 5cqw 1.2cqh; background: #FFF3F5; border-radius: 0; border-bottom: 1px solid #F3D3DA; font-weight: 700; font-size: max(16px, 4.2cqw); }
 .phone-back, .phone-dots { color: var(--pink-deep); width: 6cqw; }
 .phone-contact { flex: 1; text-align: center; }
-.phone-msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1cqh; padding: 1.6cqh 3cqw; background: linear-gradient(180deg, #FDEFF2, #F9E2E8); overflow: hidden; }
+.phone-msgs { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1cqh; padding: 1.6cqh 4cqw 1.6cqh; background: linear-gradient(180deg, #FDEFF2, #F9E2E8); overflow: hidden; }
 .msg { max-width: 82%; padding: 0.55em 0.85em; border-radius: 4cqw; font-size: 16px; line-height: 1.5; box-shadow: 0 0.3cqh 0.8cqh rgba(74, 59, 54, 0.12); animation: msg-in calc(320ms * var(--ts)) cubic-bezier(.2, .9, .3, 1.2) both; word-break: break-word; }
 .msg.me { align-self: flex-end; background: var(--pink); color: #fff; border-bottom-right-radius: 1cqw; }
+/* 手機底部的訊息輸入列（裝飾用） */
+.phone-input { flex: none; display: flex; align-items: center; gap: 2cqw; padding: 1.1cqh 4cqw 2.6cqh; background: #fff; border-top: 1px solid #F3DDE2; color: #C99AA6; }
+.phone-input .ic { font-size: max(18px, 5.2cqw); }
+.pi-field { flex: 1; padding: 0.45em 0.9em; border-radius: 999px; background: #F8EEF0; border: 1px solid #F0DCE1; color: #B8A3A8; font-size: 15px; }
+.pi-send { color: #D493A3; }
+.phone-replies.show + .phone-input { padding-top: 0.6cqh; }
 .msg.them { align-self: flex-start; background: #fff; color: var(--cocoa); border-bottom-left-radius: 1cqw; }
 .msg.photo { padding: 0.4em; }
 .msg.photo { padding: 0.3em; background: #fff; }
@@ -304,13 +315,13 @@ button { font-family: inherit; color: inherit; }
 .msg-status { align-self: flex-end; font-size: 16px; color: var(--cocoa-soft); margin-top: -0.6cqh; animation: msg-in calc(300ms * var(--ts)) ease both; }
 .msg.older { opacity: 0.6; animation: none; }
 @keyframes msg-in { from { opacity: 0; transform: translateY(1.4cqh) scale(0.9); } }
-.phone-replies { flex: none; display: none; flex-direction: column; gap: 1.1cqh; padding: 1.4cqh 3cqw 2.4cqh; background: #fff; border-radius: 0 0 5.5cqw 5.5cqw; pointer-events: auto; cursor: default; }
+.phone-replies { flex: none; display: none; flex-direction: column; gap: 1.1cqh; padding: 1.2cqh 4cqw 1.2cqh; background: #fff; border-radius: 0; pointer-events: auto; cursor: default; }
 .phone-replies.show { display: flex; }
 .phone-replies .hint { font-size: 16px; color: var(--cocoa-soft); text-align: center; }
 .reply-btn { align-self: flex-end; max-width: 95%; border: 0; text-align: left; cursor: pointer; padding: 0.6em 0.9em; border-radius: 4cqw 4cqw 1cqw 4cqw; background: var(--pink-soft); color: var(--cocoa); font-size: 16px; line-height: 1.5; box-shadow: 0 0.3cqh 0.9cqh rgba(196, 92, 118, 0.25); border: 1.5px solid var(--pink); animation: choice-in calc(350ms * var(--ts)) ease both; transition: transform 120ms; }
 .reply-btn:active { transform: scale(0.96); }
 .reply-btn .att { display: block; margin-top: 0.3em; font-size: 16px; color: var(--cocoa-soft); }
-#phone.with-replies { top: 9cqh; height: 62cqh; }
+#phone.with-replies { top: 8cqh; height: 72cqh; }
 
 /* ───────── HUD ───────── */
 #hud { position: absolute; top: 1.6cqh; left: 3cqw; right: 3cqw; display: flex; justify-content: flex-end; align-items: flex-start; pointer-events: none; z-index: 10; }
