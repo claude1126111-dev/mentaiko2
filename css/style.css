@@ -101,7 +101,9 @@ button { font-family: inherit; color: inherit; }
 #world { position: absolute; inset: 0; z-index: 0; isolation: isolate; }   /* 立繪的 z-index 不會跑到對話框上面 */
 #bg-layer { position: absolute; inset: 0; transition: filter calc(900ms * var(--ts)) ease; }
 #bg-layer.waking { transition: filter calc(2200ms * var(--ts)) ease; }
-.bg { position: absolute; inset: -2%; background-size: cover; background-position: center; opacity: 0; transition: opacity calc(600ms * var(--ts)) ease; }
+/* 四周多留 4%：霧化（blur）時邊緣的淡出落在畫面外。
+   以前是霧化時另外放大 1.04 倍、變清楚瞬間縮回，畫面會跳一下，所以改成一直維持同樣大小 */
+.bg { position: absolute; inset: -4%; background-size: cover; background-position: center; opacity: 0; transition: opacity calc(600ms * var(--ts)) ease; }
 .bg.show { opacity: 1; }
 #night-tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity calc(800ms * var(--ts)); }
 #night-tint.night { opacity: 1; background: radial-gradient(ellipse 70% 45% at 55% 32%, rgba(255, 196, 120, 0.32), transparent 70%), linear-gradient(rgba(40, 62, 150, 0.32), rgba(20, 30, 90, 0.38)); mix-blend-mode: normal; }

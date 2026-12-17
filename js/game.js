@@ -163,7 +163,6 @@ export function createGame(ui) {
     if (f === 'night') parts.push('saturate(0.85)');
     if (state.blur > 0) parts.push(`blur(${state.blur}px)`);
     el.bgLayer.style.filter = parts.join(' ');
-    el.bgLayer.style.transform = state.blur > 0 ? 'scale(1.04)' : '';
   }
 
   // ───────────── 舞台與立繪 ─────────────

@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T06:56:15.553Z
+// 產生時間：2026-12-17T07:05:00.725Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -3937,7 +3937,6 @@ function createGame(ui) {
     if (f === 'night') parts.push('saturate(0.85)');
     if (state.blur > 0) parts.push(`blur(${state.blur}px)`);
     el.bgLayer.style.filter = parts.join(' ');
-    el.bgLayer.style.transform = state.blur > 0 ? 'scale(1.04)' : '';
   }
 
   // ───────────── 舞台與立繪 ─────────────
