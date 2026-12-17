@@ -132,12 +132,15 @@ button { font-family: inherit; color: inherit; }
    語柔 162 公分：頭頂 0.3%、下巴 36.2%（佔圖高）
    玲玲 168 公分：頭頂 0.3%、下巴 31.5%
    頭長以「身高 ÷ 7.4」計算，所以語柔的頭是玲玲的 162/168，頭頂低 6 公分。
-   婆婆、Orm、田阿國沒有給身高，維持原本以頭部大小對齊的位置。 */
+   婆婆沒有給身高，用玲玲的數字。
+   Orm：頭頂 0.5%、下巴 21.2%，設定成跟玲玲差不多高（168 公分），頭的大小也跟玲玲一樣。
+   田阿國：頭頂 1%、下巴 25.3%，手臂刺青在圖高 61%～73%。人比較高、頭和玲玲一樣大，
+   刺青下緣要落在對話框上緣（約 72cqh）之上，所以整張圖的上緣放在 19.5cqh。 */
 [data-char="lingling"] { --himg: 72.76; --topcm: 168.2; }
 [data-char="yurou"]    { --himg: 60.97; --topcm: 162.2; }
 [data-char="gen"]      { --himg: 72.76; --topcm: 168.2; }
-[data-char="orm"]      { --himg: 112.77; --topcm: 174.94; }
-[data-char="aguo"]     { --himg: 100.4; --topcm: 174.94; }
+[data-char="orm"]      { --himg: 109.7; --topcm: 168.55; }
+[data-char="aguo"]     { --himg: 93; --topcm: 185; }
 #stage { --S: 0.7422cqh; --floor: 156.84cqh; }
 .half.top { --S: 0.55cqh; --floor: 100.5cqh; }
 .half.bottom { --S: 0.55cqh; --floor: 133.2cqh; }
@@ -159,7 +162,7 @@ button { font-family: inherit; color: inherit; }
 #split.entering .half.top { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 .half.dim { filter: brightness(0.55) saturate(0.8); }
 .half-label { position: absolute; z-index: 3; font-size: 16px; font-weight: 700; color: #fff; background: rgba(74, 59, 54, 0.6); padding: 0.15em 0.7em; border-radius: 999px; }
-.half.top .half-label { left: 3cqw; top: 9cqh; }
+.half.top .half-label { left: 3cqw; top: 35cqh; }   /* 放在斜線左上方，不擋婆婆和玲玲的頭 */
 .half.bottom .half-label { right: 3cqw; top: 41cqh; }
 .half .slot[data-slot="TL"] { left: 26cqw; }
 .half .slot[data-slot="TR"] { left: 74cqw; }
