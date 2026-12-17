@@ -258,7 +258,7 @@ button { font-family: inherit; color: inherit; }
 #phone.with-replies { top: 9cqh; height: 62cqh; }
 
 /* ───────── HUD ───────── */
-#hud { position: absolute; top: 1.6cqh; left: 3cqw; right: 3cqw; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+#hud { position: absolute; top: 1.6cqh; left: 3cqw; right: 3cqw; display: flex; justify-content: flex-end; align-items: flex-start; pointer-events: none; z-index: 10; }
 .hud-btn { pointer-events: auto; border: 0; width: 10.5cqw; height: 10.5cqw; min-width: 40px; min-height: 40px; border-radius: 50%; background: rgba(255, 248, 238, 0.86); font-size: max(18px, 5cqw); cursor: pointer; box-shadow: 0 0.4cqh 1cqh rgba(0, 0, 0, 0.2); transition: transform 120ms; line-height: 1; padding: 0; }
 .hud-btn:active { transform: scale(0.9); }
 .hud-right { display: flex; gap: 2cqw; align-items: center; }

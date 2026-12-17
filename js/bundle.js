@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T06:07:45.408Z
+// 產生時間：2026-12-17T06:21:55.985Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -4135,7 +4135,6 @@ function createGame(ui) {
     else if (what === 'home') askHome();
   });
   $('#btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.sfx('pop'); toggleMenu(); });
-  $('#btn-home').addEventListener('click', e => { e.stopPropagation(); askHome(); });
   el.mute.addEventListener('click', e => { e.stopPropagation(); ui.toggleMute(); });
   el.log.querySelector('[data-action="close-log"]').addEventListener('click', closeLog);
   el.ending.querySelector('[data-action="end-home"]').addEventListener('click', () => { audio.sfx('ding'); exit(); });

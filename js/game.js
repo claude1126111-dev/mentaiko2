@@ -361,7 +361,6 @@ export function createGame(ui) {
     else if (what === 'home') askHome();
   });
   $('#btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.sfx('pop'); toggleMenu(); });
-  $('#btn-home').addEventListener('click', e => { e.stopPropagation(); askHome(); });
   el.mute.addEventListener('click', e => { e.stopPropagation(); ui.toggleMute(); });
   el.log.querySelector('[data-action="close-log"]').addEventListener('click', closeLog);
   el.ending.querySelector('[data-action="end-home"]').addEventListener('click', () => { audio.sfx('ding'); exit(); });
