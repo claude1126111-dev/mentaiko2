@@ -111,12 +111,14 @@ button { font-family: inherit; color: inherit; }
 .slot { position: absolute; top: 0; bottom: 0; width: 0; }
 .slot[data-slot="L"] { left: 28cqw; }
 .slot[data-slot="R"] { left: 72cqw; }
-.fig { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transform-origin: 0 90cqh; transition: transform calc(250ms * var(--ts)) ease, filter calc(250ms * var(--ts)) ease, opacity calc(250ms * var(--ts)) ease; }
+/* 人物框要真的包住整張立繪（原本寬度是 0、圖一半露在框外），
+   不然手機瀏覽器在淡出、變暗時只畫框內的部分，立繪會被切成一半 */
+.fig { position: absolute; left: -70cqw; top: 0; bottom: 0; width: 140cqw; transform-origin: 50% 90cqh; transition: transform calc(250ms * var(--ts)) ease, filter calc(250ms * var(--ts)) ease, opacity calc(250ms * var(--ts)) ease; }
 .fig.enter { opacity: 0; transform: translateY(2cqh); }
 .fig.leave { opacity: 0; }
 .fig.dim { filter: brightness(0.6); }
 .fig.speaking { transform: scale(1.03); z-index: 2; }
-.fig img { position: absolute; left: 0; height: calc(var(--himg) * var(--S)); top: calc(var(--floor) - var(--topcm) * var(--S)); transform: translateX(-50%); max-width: none; transition: opacity calc(150ms * var(--ts)) linear; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); }
+.fig img { position: absolute; left: 50%; height: calc(var(--himg) * var(--S)); top: calc(var(--floor) - var(--topcm) * var(--S)); transform: translateX(-50%); max-width: none; transition: opacity calc(150ms * var(--ts)) linear; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); }
 
 /* ───────── 立繪比例 ─────────
    每個場景（舞台、分割畫面上下半、主畫面）定義：
@@ -160,8 +162,8 @@ button { font-family: inherit; color: inherit; }
 .half .slot[data-slot="TL"] { left: 26cqw; }
 .half .slot[data-slot="TR"] { left: 74cqw; }
 .half .slot[data-slot="B"] { left: 30cqw; }
-.half.top .fig { transform-origin: 0 40cqh; }
-.half.bottom .fig { transform-origin: 0 80cqh; }
+.half.top .fig { transform-origin: 50% 40cqh; }
+.half.bottom .fig { transform-origin: 50% 80cqh; }
 .divider { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; transition: opacity calc(400ms * var(--ts)); }
 .divider line { stroke: var(--cream); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-width: 4px; filter: drop-shadow(0 0 6px rgba(244, 167, 185, 0.95)); }
 .wave { position: absolute; left: 50%; top: 40cqh; transform: translate(-50%, -50%) rotate(-7.8deg); display: flex; align-items: center; gap: 0.9cqw; padding: 0.6cqh 3cqw; border-radius: 999px; background: rgba(74, 59, 54, 0.75); box-shadow: 0 0 2cqh rgba(244, 167, 185, 0.6); }

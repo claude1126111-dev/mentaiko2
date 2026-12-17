@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T06:35:34.227Z
+// 產生時間：2026-12-17T06:56:15.553Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -4627,6 +4627,11 @@ function createGame(ui) {
     hideDialog();
     if (state.phone.open) await closePhone();
     clearStage();
+    // 換幕時連背景一起淡掉：幕卡後面是全黑，下一幕的第一個場景再從黑畫面淡入
+    // （以前幕卡消失後會先閃回上一幕的背景）
+    state.bg = null; delete el.game.dataset.bg;
+    el.bgA.classList.remove('show'); el.bgB.classList.remove('show');
+    el.tint.classList.remove('night');
     state.interlude = false; el.vignette.classList.remove('on');
     persist(0);
     const ready = ensureChapter(ch);

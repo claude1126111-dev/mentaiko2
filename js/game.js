@@ -853,6 +853,11 @@ export function createGame(ui) {
     hideDialog();
     if (state.phone.open) await closePhone();
     clearStage();
+    // 換幕時連背景一起淡掉：幕卡後面是全黑，下一幕的第一個場景再從黑畫面淡入
+    // （以前幕卡消失後會先閃回上一幕的背景）
+    state.bg = null; delete el.game.dataset.bg;
+    el.bgA.classList.remove('show'); el.bgB.classList.remove('show');
+    el.tint.classList.remove('night');
     state.interlude = false; el.vignette.classList.remove('on');
     persist(0);
     const ready = ensureChapter(ch);
