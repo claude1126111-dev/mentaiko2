@@ -58,7 +58,7 @@
       <div id="split">
         <div class="half top"><div class="half-bg"></div><div class="slot" data-slot="TL"></div><div class="slot" data-slot="TR"></div><span class="half-label">蒼月．包廂</span></div>
         <div class="half bottom"><div class="half-bg"></div><div class="slot" data-slot="B"></div><span class="half-label">家．客廳</span></div>
-        <svg class="divider" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="39" x2="100" y2="31"/></svg>
+        <svg class="divider" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="37" x2="100" y2="29"/></svg>
         <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>📞 通話中</span></div>
       </div>
       <canvas id="snow"></canvas>
@@ -84,20 +84,21 @@
     <div id="choices"></div>
 
     <div id="hud">
+      <button class="hud-pill" id="btn-back" aria-label="上一句" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7 5 11.5 9.5 16"/><path d="M5.5 11.5h8.25a4.75 4.75 0 0 1 0 9.5H12"/></svg><span>上一句</span></button>
       <div class="hud-right">
         <div class="affection" id="affection"><span class="heart">♥</span><span class="aff-num">0</span></div>
-        <button class="hud-btn" id="btn-mute" aria-label="靜音切換">🔊</button>
-        <button class="hud-btn" id="btn-menu" aria-label="選單">☰</button>
+        <button class="hud-btn" id="btn-mute" aria-label="靜音切換"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4.5 9.5h3l4.5-3.75v12.5L7.5 14.5h-3z"/><g class="on"><path d="M15.5 9.25a3.75 3.75 0 0 1 0 5.5"/><path d="M18 6.75a7.25 7.25 0 0 1 0 10.5"/></g><g class="off"><path d="m15.75 9.75 4.5 4.5"/><path d="m20.25 9.75-4.5 4.5"/></g></svg></button>
+        <button class="hud-btn" id="btn-menu" aria-label="選單"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 7.5h13M5.5 12h13M5.5 16.5h13"/></svg></button>
       </div>
       <div class="hud-flags"><span class="flag-auto">AUTO</span><span class="flag-skip">SKIP ▶▶</span></div>
     </div>
 
     <div id="menu" class="dropdown">
-      <button data-menu="log">📜 對話紀錄</button>
-      <button data-menu="auto">▶ 自動播放<span class="state"></span></button>
-      <button data-menu="skip">⏩ 快轉已讀<span class="state"></span></button>
-      <button data-menu="settings">⚙ 設定</button>
-      <button data-menu="home">🏠 回主畫面</button>
+      <button data-menu="log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h9.5L19 8v11.5H6z"/><path d="M15 4.5V8.5h4"/><path d="M9 12h6.5M9 15.5h4.5"/></svg><span class="lb">對話紀錄</span></button>
+      <button data-menu="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="fill" d="M10.25 8.9v6.2l5-3.1z"/></svg><span class="lb">自動播放</span><span class="state"></span></button>
+      <button data-menu="skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4.5 7.5v9l6.25-4.5zM12 7.5v9l6.25-4.5z"/><path d="M19.75 7.5v9"/></svg><span class="lb">快轉已讀</span><span class="state"></span></button>
+      <button data-menu="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h4M12.5 7.5h7M4.5 16.5h9M17.5 16.5h2"/><circle cx="10.5" cy="7.5" r="2"/><circle cx="15.5" cy="16.5" r="2"/></svg><span class="lb">設定</span></button>
+      <button data-menu="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11 12 4.75 19.5 11"/><path d="M6.5 9.5v9.75h11V9.5"/><path d="M10.25 19.25v-5h3.5v5"/></svg><span class="lb">回主畫面</span></button>
     </div>
 
     <div id="log" class="panel">

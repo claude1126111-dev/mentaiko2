@@ -48,6 +48,9 @@ function loadImage(src) {
   }
   return p;
 }
+// 語柔的手機：頭像是信天翁「明太子」，自拍是抱著明太子的照片
+const AVATAR_YUROU = 'assets/ui/albatross_avatar.webp';
+const SELFIE_YUROU = 'assets/ui/selfie_yurou.webp';
 function chapterImages(ch) {
   const set = new Set();
   for (const e of ch.events) {
@@ -55,6 +58,7 @@ function chapterImages(ch) {
     if (e.sprite) set.add(spriteSrc(e.sprite));
     if (e.cg) set.add(cgSrc(e.cg));
     if (e.t === 'pov' && e.mode === 'split') { set.add(bgSrc('sougetsu_room')); set.add(bgSrc('living_room_night')); }
+    if (e.t === 'choice' && e.tag === '語柔的訊息') { set.add(AVATAR_YUROU); set.add(SELFIE_YUROU); }
     if (e.t === 'ending') {
       set.add(bgSrc(STORY.ending.bg));
       for (const egg of STORY.ending.eggs) { if (egg.sprite) set.add(spriteSrc(egg.sprite)); if (egg.cg) set.add(cgSrc(egg.cg)); }
@@ -95,7 +99,7 @@ export function createGame(ui) {
     dialog: $('#dialog'), name: $('.nameplate'), text: $('.dialog-text'), choices: $('#choices'),
     aff: $('#affection'), affNum: $('.aff-num'), menu: $('#menu'), log: $('#log'), logList: $('.log-list'),
     pov: $('#pov'), povName: $('.pov-name'), card: $('#chapter-card'), cardName: $('.cc-name'), cardTitle: $('.cc-title'),
-    loading: $('#loading'), loadingNum: $('#loading .ld-num'),
+    back: $('#btn-back'), loading: $('#loading'), loadingNum: $('#loading .ld-num'),
     cg: $('#cg-view'), cgImg: $('#cg-view img'), ending: $('#ending'), mute: $('#btn-mute'),
   };
   const slotEl = {};
@@ -113,6 +117,7 @@ export function createGame(ui) {
   let bgFront = el.bgA;
   let snowAnim = null;
   let lastWaiting = '';
+  let history = [];          // 上一句：每一句台詞／選項當下的進度（和「繼續遊戲」的存檔同一種）
 
   // ───────────── 小工具 ─────────────
   const T = ms => ms * ui.ts;
@@ -121,7 +126,7 @@ export function createGame(ui) {
     return new Promise((res, rej) => setTimeout(() => (my === session ? res() : rej(ABORT)), T(ms)));
   }
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  function setWaiting(kind) { lastWaiting = kind; el.game.dataset.waiting = kind; ui.onStateChange && ui.onStateChange(); }
+  function setWaiting(kind) { lastWaiting = kind; el.game.dataset.waiting = kind; syncBack(); ui.onStateChange && ui.onStateChange(); }
   const chapterOf = id => STORY.chapters[CH_INDEX[id]];
 
   // ───────────── 存檔與進度 ─────────────
@@ -132,6 +137,36 @@ export function createGame(ui) {
     saveKey('save', { v: 1, time: Date.now(), state: copy });
     el.game.dataset.chapter = state.chapter;
     el.game.dataset.idx = idx;
+    return copy;
+  }
+  // ───────────── 上一句 ─────────────
+  function remember(copy) {
+    const last = history[history.length - 1];
+    if (last && last.chapter === copy.chapter && last.idx === copy.idx) history[history.length - 1] = copy;
+    else { history.push(copy); if (history.length > 150) history.shift(); }
+    syncBack();
+  }
+  function syncBack() {
+    el.back.disabled = !(history.length >= 2 && ['line', 'typing', 'choice'].includes(lastWaiting));
+  }
+  function goBack() {
+    if (paused || el.back.disabled || history.length < 2) return;
+    history.pop();
+    audio.sfx('pop');
+    restoreSnapshot(history[history.length - 1]);
+  }
+  // 把畫面直接還原到某一句（讀檔和上一句共用）：對話框不做淡入，人物的下緣不會露出來
+  function restoreSnapshot(snap) {
+    resetView();
+    state = { ...freshState(), ...JSON.parse(JSON.stringify(snap)) };
+    const chIdx = CH_INDEX[state.chapter];
+    el.game.dataset.chapter = state.chapter;
+    el.dialog.style.transition = 'none';
+    applyState();
+    void el.dialog.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.dialog.style.transition = ''; }));
+    restoring = true;
+    run(chIdx, state.idx || 0, true);
   }
   function markRead(chId, idx) {
     const read = loadKey('read', {});
@@ -285,6 +320,7 @@ export function createGame(ui) {
   // 立繪只畫到腰或大腿，切口一直藏在對話框後面。所以畫面上還有人物時，對話框不收起來，只把字清空；
   // 人物都離場（淡出完、從畫面拿掉）之後，空的對話框才收起來。這樣永遠看不到沒有下半身的立繪。
   function figsOnStage(includeLeaving) {
+    if (el.play.classList.contains('phone-on')) return false;   // 手機拿出來時人物已經淡掉，不用對話框擋
     return !!el.play.querySelector(includeLeaving ? '.fig' : '.fig:not(.leave)');
   }
   // 對話框配色依劇情調性（css/style.css 的 data-tone）
@@ -416,7 +452,16 @@ export function createGame(ui) {
     const f = document.createElement('span');
     f.className = 'aff-float'; f.textContent = `♥ +${animate}`;
     el.aff.appendChild(f);
-    setTimeout(() => f.remove(), 1500);
+    setTimeout(() => f.remove(), 2500);
+    // 幾顆小愛心從愛心旁邊輕輕飄上去
+    [-1, 0, 1].forEach((d, i) => {
+      const p = document.createElement('span');
+      p.className = 'aff-spark'; p.textContent = '♥';
+      p.style.left = `${18 + i * 4}%`; p.style.setProperty('--sx', `${d * 3}cqw`);
+      p.style.animationDelay = `${i * 140}ms`;
+      el.aff.appendChild(p);
+      setTimeout(() => p.remove(), 1900);
+    });
     audio.sfx('love');
   }
   function toggleMenu(show) {
@@ -426,8 +471,10 @@ export function createGame(ui) {
     if (on) { pause(); syncMenu(); } else resume();
   }
   function syncMenu() {
-    el.menu.querySelector('[data-menu="auto"] .state').textContent = auto ? 'ON' : 'OFF';
-    el.menu.querySelector('[data-menu="skip"] .state').textContent = skip ? 'ON' : 'OFF';
+    for (const [k, v] of [['auto', auto], ['skip', skip]]) {
+      const st = el.menu.querySelector(`[data-menu="${k}"] .state`);
+      st.textContent = v ? 'ON' : 'OFF'; st.classList.toggle('on', v);
+    }
     el.play.classList.toggle('auto', auto);
     el.play.classList.toggle('skip', skip);
   }
@@ -449,7 +496,7 @@ export function createGame(ui) {
   }
   function closeLog() { if (el.log.classList.contains('show')) { el.log.classList.remove('show'); resume(); } }
   function addLog(k, n, t) {
-    if (restoring) return;
+    if (restoring) { const l = state.log[state.log.length - 1]; if (l && l.k === k && l.n === n && l.t === t) return; }
     state.log.push({ k, n, t });
     if (state.log.length > 400) state.log.shift();
   }
@@ -466,6 +513,7 @@ export function createGame(ui) {
   });
   $('#btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.sfx('pop'); toggleMenu(); });
   el.mute.addEventListener('click', e => { e.stopPropagation(); ui.toggleMute(); });
+  el.back.addEventListener('click', e => { e.stopPropagation(); goBack(); });
   el.log.querySelector('[data-action="close-log"]').addEventListener('click', closeLog);
   el.ending.querySelector('[data-action="end-home"]').addEventListener('click', () => { audio.sfx('ding'); exit(); });
   el.ending.querySelector('[data-action="end-again"]').addEventListener('click', () => { audio.sfx('ding'); ui.onNewGame(); });
@@ -511,7 +559,13 @@ export function createGame(ui) {
 
   // ───────────── 手機 ─────────────
   function renderPhone() {
-    el.phoneContact.textContent = state.phone.contact;
+    const name = String(state.phone.contact || '').replace(/\s*🐣/u, '');   // 舊存檔裡的名字帶小雞
+    el.phoneContact.textContent = '';
+    if (state.phone.thread === 'yurou') {
+      const a = new Image(); a.className = 'phone-avatar'; a.src = AVATAR_YUROU; a.alt = '';
+      el.phoneContact.appendChild(a);
+    }
+    el.phoneContact.appendChild(document.createTextNode(name));
     el.phoneMsgs.innerHTML = '';
     const msgs = state.threads[state.phone.thread] || [];
     for (const m of msgs.slice(-4)) el.phoneMsgs.appendChild(msgEl(m, true));
@@ -519,7 +573,11 @@ export function createGame(ui) {
   function msgEl(m, older) {
     const d = document.createElement('div');
     d.className = `msg ${m.me ? 'me' : 'them'}${older ? ' older' : ''}`;
-    d.textContent = m.text;
+    if (m.photo || m.text === '📷 抱著明太子的自拍') {
+      d.classList.add('photo');
+      const img = new Image(); img.className = 'ph-img'; img.src = SELFIE_YUROU; img.alt = '語柔的自拍：抱著明太子';
+      d.appendChild(img);
+    } else d.textContent = m.text;
     return d;
   }
   async function openPhone(contact, thread) {
@@ -531,7 +589,10 @@ export function createGame(ui) {
     el.phone.classList.add('show');
     el.game.dataset.phone = thread;
     audio.sfx('whoosh');
+    // 傳訊息時：人物和背景淡淡退到後面，畫面只留手機；人物淡完才收掉空的對話框
+    el.play.classList.add('phone-on');
     await wait(550);
+    syncDialog();
   }
   async function closePhone() {
     if (!state.phone.open) return;
@@ -541,6 +602,9 @@ export function createGame(ui) {
     el.game.dataset.phone = '';
     await wait(500);
     el.phone.classList.remove('show', 'leaving', 'with-replies');
+    // 收起手機：先讓對話框出來，人物再淡回來，下緣不會露出來
+    el.play.classList.remove('phone-on');
+    if (!el.dialog.classList.contains('show')) hideDialog();
   }
   function pushMsg(thread, m) {
     (state.threads[thread] = state.threads[thread] || []).push(m);
@@ -654,7 +718,7 @@ export function createGame(ui) {
         try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch { /* 不支援就略過 */ }
         await wait(320);
         el.play.classList.remove('shake');
-        await openPhone('語柔 🐣', 'yurou');
+        await openPhone('語柔', 'yurou');
         break;
       case 'fadeBlack':
         if (ev.lamp) {
@@ -709,7 +773,7 @@ export function createGame(ui) {
       setSpeaking(null, half);
     }
     el.game.dataset.stage = JSON.stringify(state.stage);
-    persist(idx);
+    remember(persist(idx));
     const wasRead = markRead(ch.id, idx);
     if (ev.t === 'phone') {
       addLog('phone', ev.from, ev.text);
@@ -741,7 +805,7 @@ export function createGame(ui) {
 
   async function doChoice(ch, idx, ev) {
     hideDialog();
-    persist(idx);
+    remember(persist(idx));
     restoring = false;
     if (skip) { setSkip(false); }
     const msgMode = ev.tag === '語柔的訊息';
@@ -750,7 +814,7 @@ export function createGame(ui) {
       if (!state.phone.open || state.phone.thread !== 'yurou') {
         audio.sfx('buzz');
         try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch { /* 略過 */ }
-        await openPhone('語柔 🐣', 'yurou');
+        await openPhone('語柔', 'yurou');
       }
     }
     if (inSplit) setSpeaking(null, 'bottom');
@@ -811,10 +875,9 @@ export function createGame(ui) {
       audio.sfx('sent');
       if (opt.attach) {
         await wait(350);
-        const node = document.createElement('div'); node.className = 'msg me photo';
-        node.innerHTML = '<div class="ph">🐣<small>自拍．抱著明太子</small></div>';
-        el.phoneMsgs.appendChild(node);
-        state.threads.yurou.push({ me: true, text: '📷 抱著明太子的自拍' });
+        const m = { me: true, photo: 'selfie', text: '📷 抱著明太子的自拍' };
+        el.phoneMsgs.appendChild(msgEl(m, false));
+        state.threads.yurou.push(m);
       }
       const st = document.createElement('div'); st.className = 'msg-status'; st.textContent = '已送出 ✓';
       el.phoneMsgs.appendChild(st);
@@ -981,7 +1044,7 @@ export function createGame(ui) {
     el.pov.classList.remove('on', 'name'); el.card.classList.remove('on');
     el.cg.classList.remove('show', 'visible');
     el.ending.className = '';
-    el.play.classList.remove('no-hud', 'shake');
+    el.play.classList.remove('no-hud', 'shake', 'phone-on');
     el.blackout.classList.remove('on');
     el.vignette.classList.remove('on');
     el.snow.classList.remove('on');
@@ -991,7 +1054,7 @@ export function createGame(ui) {
     for (const s of Object.values(slotEl)) s.innerHTML = '';
     el.dialog.classList.remove('show', 'idle', 'prompt', 'done');
     for (const k of ['chapter', 'idx', 'bg', 'split', 'phone', 'stage', 'waiting']) delete el.game.dataset[k];
-    lastWaiting = '';
+    lastWaiting = ''; el.back.disabled = true;
   }
 
   function applyState() {
@@ -1009,6 +1072,7 @@ export function createGame(ui) {
     if (state.snow) setSnow(true);
     if (state.phone.open) {
       renderPhone();
+      el.play.classList.add('phone-on');
       el.phone.classList.add('show');
       el.game.dataset.phone = state.phone.thread;
     }
@@ -1025,12 +1089,14 @@ export function createGame(ui) {
   return {
     newGame() {
       resetView();
+      history = [];
       state = freshState(0);
       setAff(0, 0);
       run(0, 0, false);
     },
     startChapter(chId) {
       resetView();
+      history = [];
       const ch = chapterOf(chId);
       const snaps = loadKey('snapshots', {});
       const aff = typeof snaps[chId] === 'number' ? snaps[chId] : ch.minBefore;
@@ -1042,6 +1108,7 @@ export function createGame(ui) {
     },
     resume(save) {
       resetView();
+      history = [];
       state = { ...freshState(), ...save.state };
       const chIdx = CH_INDEX[state.chapter];
       if (chIdx == null) return false;
@@ -1051,16 +1118,16 @@ export function createGame(ui) {
       const go = () => {
         if (my !== session) return;
         hideLoading();
-        applyState();
-        restoring = true;
-        run(chIdx, state.idx || 0, true);
+        restoreSnapshot(state);
       };
       if (ready.done) go();
       else { el.blackout.classList.add('on'); showLoading(ready); ready.promise.then(go); }
       return true;
     },
-    stop() { resetView(); },
-    syncMute(muted) { el.mute.textContent = muted ? '🔇' : '🔊'; },
+    stop() { resetView(); history = []; },
+    back() { goBack(); },
+    canBack() { return !el.back.disabled; },
+    syncMute(muted) { el.mute.classList.toggle('muted', !!muted); el.mute.setAttribute('aria-label', muted ? '開啟聲音' : '靜音'); },
     preload() {
       // 一幕一幕依序載，第一幕最先好；最後再補上沒用到的立繪
       (async () => {
