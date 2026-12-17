@@ -6,7 +6,8 @@ import { loadKey, saveKey, removeKey } from './storage.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const ABORT = { abort: true };
 const SPEEDS = { slow: 70, mid: 38, fast: 16, instant: 0 };
-const PREF_SIDE = { yurou: 'L', lingling: 'R', orm: 'L', gen: 'L', aguo: 'R' };
+// 語柔一律站右邊（分割畫面在下半部的右邊），其他人站左邊
+const PREF_SIDE = { yurou: 'R', lingling: 'L', orm: 'L', gen: 'L', aguo: 'L' };
 const CH_INDEX = Object.fromEntries(STORY.chapters.map((c, i) => [c.id, i]));
 const ALL_SPRITES = Object.values(STORY.characters).flatMap(c => c.sprites);
 
@@ -105,6 +106,8 @@ export function createGame(ui) {
   // 對話框裡有沒有字，記在 #screen-play 上（手機的位置跟著它變；只用來擋人物下緣的空白框不算）
   new MutationObserver(() => el.play.classList.toggle('dialog-on', el.dialog.classList.contains('show') && !el.dialog.classList.contains('idle')))
     .observe(el.dialog, { attributes: true, attributeFilter: ['class'] });
+  // 舊瀏覽器不支援 overflow: clip 時，畫面被捲動就立刻拉回來
+  el.play.addEventListener('scroll', () => { if (el.play.scrollLeft || el.play.scrollTop) { el.play.scrollLeft = 0; el.play.scrollTop = 0; } });
   const slotEl = {};
   document.querySelectorAll('#screen-play .slot').forEach(s => { slotEl[s.dataset.slot] = s; });
 
@@ -225,6 +228,17 @@ export function createGame(ui) {
   }
   function placeChar(char) {
     const pool = poolFor(char);
+    if (char === 'yurou' && pool.includes('R')) {
+      // 語柔固定在右邊：右邊原本的人移到左邊（左邊也有人時，留下比較近說過話的那個）
+      const r = state.stage.R, l = state.stage.L;
+      if (r && r.char !== 'yurou') {
+        const keepL = l && l.char !== 'yurou' && (state.spoke[l.char] || 0) >= (state.spoke[r.char] || 0);
+        if (!keepL) { state.stage.L = r; renderSlot('L', r); }
+      } else if (l && l.char === 'yurou') { delete state.stage.L; renderSlot('L', null); }
+      return 'R';
+    }
+    // 語柔站右邊時，其他人只能用左邊（不會把語柔擠走）
+    if (pool.includes('R') && state.stage.R && state.stage.R.char === 'yurou') pool.splice(pool.indexOf('R'), 1);
     const here = pool.find(s => state.stage[s] && state.stage[s].char === char);
     if (here) return here;
     const prefSide = PREF_SIDE[char] || 'L';

@@ -1,5 +1,5 @@
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T09:43:48.061Z
+// 產生時間：2026-12-17T10:04:36.213Z
 export default {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -115,7 +115,7 @@ export default {
     "max": 19,
     "t": "narr",
     "who": "語柔",
-    "text": "雖然被伯母嚇了一大跳，不過今天最甜的，還是那個焦糖布丁……跟玲玲。",
+    "text": "雖然被伯母嚇了一大跳，不過今天最甜的，還是那個統一布丁……跟玲玲。",
     "cg": null
    }
   ]
@@ -2714,7 +2714,7 @@ export default {
     {
      "t": "line",
      "who": "鄺玲玲",
-     "text": "我媽要我帶這個給你。明太子布丁。",
+     "text": "我媽要我帶這個給你。統一布丁。",
      "char": "lingling",
      "expr": "微笑",
      "sprite": "lingling_smile"
@@ -2913,10 +2913,6 @@ export default {
      "t": "merge",
      "n": 14,
      "closePhone": false
-    },
-    {
-     "t": "snow",
-     "on": true
     },
     {
      "t": "narr",

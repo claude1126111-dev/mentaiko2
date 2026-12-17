@@ -25,7 +25,7 @@ button { font-family: inherit; color: inherit; }
   overflow: hidden; background: #000;
   font-size: clamp(16px, 4.3cqw, 19px);
 }
-.screen { position: absolute; inset: 0; display: none; overflow: hidden; }
+.screen { position: absolute; inset: 0; display: none; overflow: hidden; overflow: clip; }   /* clip：超出畫面的立繪不會讓畫面被捲動偏移 */
 .screen.active { display: block; animation: screen-in calc(400ms * var(--ts)) ease both; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -98,7 +98,7 @@ button { font-family: inherit; color: inherit; }
 
 /* ───────── 遊戲畫面：世界層 ───────── */
 #screen-play { background: #000; cursor: pointer; }
-#world { position: absolute; inset: 0; z-index: 0; isolation: isolate; }   /* 立繪的 z-index 不會跑到對話框上面 */
+#world { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; overflow: clip; }   /* 立繪的 z-index 不會跑到對話框上面 */
 #bg-layer { position: absolute; inset: 0; transition: filter calc(900ms * var(--ts)) ease; }
 #bg-layer.waking { transition: filter calc(2200ms * var(--ts)) ease; }
 /* 四周多留 4%：霧化（blur）時邊緣的淡出落在畫面外。
@@ -182,10 +182,10 @@ button { font-family: inherit; color: inherit; }
 .half.dim::after { opacity: 1; }
 .half-label { position: absolute; z-index: 3; font-size: 16px; font-weight: 700; color: #fff; background: rgba(74, 59, 54, 0.6); padding: 0.15em 0.7em; border-radius: 999px; }
 .half.top .half-label { left: 3cqw; top: 28cqh; }   /* 放在斜線左上方，不擋婆婆和玲玲的頭 */
-.half.bottom .half-label { right: 3cqw; top: 34cqh; }
+.half.bottom .half-label { right: 3cqw; top: 35cqh; }   /* 語柔的右上方：在斜線下、她的頭上面 */
 .half .slot[data-slot="TL"] { left: 26cqw; }
 .half .slot[data-slot="TR"] { left: 74cqw; }
-.half .slot[data-slot="B"] { left: 30cqw; }
+.half .slot[data-slot="B"] { left: 70cqw; }   /* 語柔在右邊 */
 .half.top .fig { transform-origin: 50% 40cqh; }
 .half.bottom .fig { transform-origin: 50% 80cqh; }
 .divider { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; transition: opacity calc(400ms * var(--ts)); }
