@@ -14,6 +14,52 @@ export const spriteSrc = id => `assets/sprites/${id}.webp`;
 export const bgSrc = id => `assets/bg/${id}.jpg`;
 export const cgSrc = id => `assets/cg/${id}.jpg`;
 
+// ───────────── 圖片預先載入 ─────────────
+// 手機網路慢的時候，圖片會在台詞出現後才一格一格載入（人物晚出現、背景從上往下畫出來）。
+// 所以每一幕開始前，先把這一幕會用到的背景、立繪、CG 全部下載並解碼好再開演。
+const imgCache = new Map();   // 網址 → Promise<boolean>
+const imgKeep = [];           // 留住 Image 物件，解碼好的圖才不會被丟掉
+function loadImage(src) {
+  let p = imgCache.get(src);
+  if (!p) {
+    p = new Promise(res => {
+      const i = new Image();
+      i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => res(true), () => res(true));
+      i.onerror = () => res(false);
+      i.src = src;
+      imgKeep.push(i);
+    });
+    imgCache.set(src, p);
+  }
+  return p;
+}
+function chapterImages(ch) {
+  const set = new Set();
+  for (const e of ch.events) {
+    if (e.bg) set.add(bgSrc(e.bg));
+    if (e.sprite) set.add(spriteSrc(e.sprite));
+    if (e.cg) set.add(cgSrc(e.cg));
+    if (e.t === 'pov' && e.mode === 'split') { set.add(bgSrc('sougetsu_room')); set.add(bgSrc('living_room_night')); }
+    if (e.t === 'ending') {
+      set.add(bgSrc(STORY.ending.bg));
+      for (const egg of STORY.ending.eggs) { if (egg.sprite) set.add(spriteSrc(egg.sprite)); if (egg.cg) set.add(cgSrc(egg.cg)); }
+    }
+  }
+  return [...set];
+}
+const chapterLoads = new Map();
+// 回傳 { promise, total, loaded, done }；同一幕只會載一次。最多等 25 秒，網路再差也會繼續玩。
+function ensureChapter(ch) {
+  let r = chapterLoads.get(ch.id);
+  if (r) return r;
+  const urls = chapterImages(ch);
+  r = { total: urls.length, loaded: 0, done: false };
+  const all = Promise.all(urls.map(u => loadImage(u).then(() => { r.loaded++; })));
+  r.promise = Promise.race([all, new Promise(res => setTimeout(res, 25000))]).then(() => { r.done = true; });
+  chapterLoads.set(ch.id, r);
+  return r;
+}
+
 export function freshState(aff = 0) {
   return {
     chapter: STORY.chapters[0].id, idx: 0, aff,
@@ -34,6 +80,7 @@ export function createGame(ui) {
     dialog: $('#dialog'), name: $('.nameplate'), text: $('.dialog-text'), choices: $('#choices'),
     aff: $('#affection'), affNum: $('.aff-num'), menu: $('#menu'), log: $('#log'), logList: $('.log-list'),
     pov: $('#pov'), povName: $('.pov-name'), card: $('#chapter-card'), cardName: $('.cc-name'), cardTitle: $('.cc-title'),
+    loading: $('#loading'), loadingNum: $('#loading .ld-num'),
     cg: $('#cg-view'), cgImg: $('#cg-view img'), ending: $('#ending'), mute: $('#btn-mute'),
   };
   const slotEl = {};
@@ -180,7 +227,7 @@ export function createGame(ui) {
     const wrap = document.createElement('div'); wrap.className = 'hop-wrap';
     const img = new Image(); img.src = spriteSrc(data.sprite); img.dataset.sprite = data.sprite; img.alt = '';
     wrap.appendChild(img); fig.appendChild(wrap); host.appendChild(fig);
-    if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter')));
+    if (!instant) loadImage(img.src).then(() => requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter'))));
     if (hop) fig.classList.add('hop');
   }
   function leaveFig(fig, instant) {
@@ -375,11 +422,18 @@ export function createGame(ui) {
   }
 
   // ───────────── 疊層：章節卡、視角切換、CG ─────────────
-  async function chapterCard(ch) {
+  async function chapterCard(ch, ready) {
     el.cardName.textContent = ch.name;
     el.cardTitle.textContent = ch.title;
     el.card.classList.add('on');
     await wait(1200);
+    if (ready && !ready.done) {
+      const my = session;
+      showLoading(ready);
+      await ready.promise;
+      hideLoading();
+      if (my !== session) throw ABORT;
+    }
     el.card.classList.remove('on');
     await wait(300);
   }
@@ -801,8 +855,21 @@ export function createGame(ui) {
     clearStage();
     state.interlude = false; el.vignette.classList.remove('on');
     persist(0);
-    await chapterCard(ch);
+    const ready = ensureChapter(ch);
+    await chapterCard(ch, ready);
+    // 這一幕開演時，順便在背景先載下一幕
+    const next = STORY.chapters[CH_INDEX[ch.id] + 1];
+    if (next) ensureChapter(next);
   }
+  let loadingTimer = null;
+  function showLoading(r) {
+    const upd = () => { el.loadingNum.textContent = r.total ? `${Math.min(r.loaded, r.total)} / ${r.total}` : ''; };
+    upd();
+    clearInterval(loadingTimer);
+    loadingTimer = setInterval(upd, 200);
+    el.loading.classList.add('on');
+  }
+  function hideLoading() { clearInterval(loadingTimer); loadingTimer = null; el.loading.classList.remove('on'); }
 
   async function run(chIdx, idx, resumed) {
     const my = ++session;
@@ -837,6 +904,7 @@ export function createGame(ui) {
     el.log.classList.remove('show');
     el.choices.classList.remove('show', 'in-split'); el.choices.innerHTML = '';
     hideDialog();
+    hideLoading();
     el.phone.classList.remove('show', 'leaving', 'with-replies'); el.phoneReplies.classList.remove('show');
     el.split.classList.remove('on', 'entering');
     $('.half.top').classList.remove('dim'); $('.half.bottom').classList.remove('dim');
@@ -906,18 +974,28 @@ export function createGame(ui) {
       state = { ...freshState(), ...save.state };
       const chIdx = CH_INDEX[state.chapter];
       if (chIdx == null) return false;
-      applyState();
-      restoring = true;
       el.game.dataset.chapter = state.chapter;
-      run(chIdx, state.idx || 0, true);
+      const my = session;
+      const ready = ensureChapter(STORY.chapters[chIdx]);
+      const go = () => {
+        if (my !== session) return;
+        hideLoading();
+        applyState();
+        restoring = true;
+        run(chIdx, state.idx || 0, true);
+      };
+      if (ready.done) go();
+      else { el.blackout.classList.add('on'); showLoading(ready); ready.promise.then(go); }
       return true;
     },
     stop() { resetView(); },
     syncMute(muted) { el.mute.textContent = muted ? '🔇' : '🔊'; },
     preload() {
-      for (const s of ALL_SPRITES) { const i = new Image(); i.src = spriteSrc(s); }
-      const bgs = new Set(STORY.chapters.flatMap(c => c.events.filter(e => e.bg).map(e => e.bg)));
-      for (const b of bgs) { const i = new Image(); i.src = bgSrc(b); }
+      // 一幕一幕依序載，第一幕最先好；最後再補上沒用到的立繪
+      (async () => {
+        for (const ch of STORY.chapters) await ensureChapter(ch).promise;
+        for (const s of ALL_SPRITES) loadImage(spriteSrc(s));
+      })();
     },
     debug() {
       return {

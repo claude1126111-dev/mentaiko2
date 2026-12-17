@@ -372,3 +372,13 @@ button { font-family: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   #snow { display: none; }
 }
+
+/* 慢網路時，幕卡下方的「載入中」 */
+#loading { position: absolute; left: 50%; bottom: 18cqh; transform: translateX(-50%); z-index: 60; display: none; align-items: center; gap: 2cqw;
+  padding: 0.5em 1.2em; border-radius: 999px; background: rgba(255, 248, 238, 0.12); color: rgba(255, 248, 238, 0.85); font-size: max(14px, 3.8cqw); letter-spacing: 0.15em; }
+#loading.on { display: flex; }
+#loading .ld-num { font-variant-numeric: tabular-nums; opacity: 0.7; letter-spacing: 0.05em; }
+.ld-dots { display: flex; gap: 1cqw; }
+.ld-dots i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--pink); animation: ld 1s ease-in-out infinite; }
+.ld-dots i:nth-child(2) { animation-delay: 0.15s; } .ld-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ld { 50% { opacity: 0.25; transform: translateY(-0.6cqh); } }
