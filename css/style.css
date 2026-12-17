@@ -125,7 +125,8 @@ button { font-family: inherit; color: inherit; }
   top: calc(var(--floor) - var(--topcm) * var(--S) + var(--dy, 0) * var(--himg) * var(--S) / 100);
   transform: translateX(calc(-50% + var(--dx, 0) * 1%)); max-width: none;
   /* 最下緣再做一點點淡出，萬一從對話框兩側露出一角也不會是一條硬邊 */
-  -webkit-mask-image: linear-gradient(to bottom, #000 96%, transparent); mask-image: linear-gradient(to bottom, #000 96%, transparent); }
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--cutp, 100%) - 4%), transparent var(--cutp, 100%));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--cutp, 100%) - 4%), transparent var(--cutp, 100%)); }
 .fig img { transition: opacity calc(200ms * var(--ts)) ease; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); will-change: opacity; }
 /* 沒在說話的人變暗：疊一張固定 brightness(0.6) 的同一張立繪，淡入淡出它的 opacity（只動 opacity，手機上才順）。
    以前是直接動 filter，手機每一格都要重畫整張圖，會卡。 */
@@ -150,7 +151,7 @@ button { font-family: inherit; color: inherit; }
 [data-char="lingling"] { --himg: 72.76; --topcm: 168.2; }
 [data-char="yurou"]    { --himg: 60.97; --topcm: 162.2; }
 [data-char="gen"]      { --himg: 72.76; --topcm: 168.2; }
-[data-char="orm"]      { --himg: 109.7; --topcm: 168.55; }
+[data-char="orm"]      { --himg: 96; --topcm: 168.55; --cutp: 78%; }  /* Orm 的臉畫得比玲玲大約一成三，整張縮成 88%，頭頂一樣高；圖畫到大腿，只露到腰線，下緣收在對話框裡 */
 [data-char="aguo"]     { --himg: 93; --topcm: 185; }
 #stage { --S: 0.7422cqh; --floor: 156.84cqh; }
 .half.top { --S: 0.55cqh; --floor: 100.5cqh; }
@@ -165,9 +166,9 @@ button { font-family: inherit; color: inherit; }
 #split.on { display: block; }
 .half { position: absolute; inset: 0; overflow: hidden; transition: clip-path calc(700ms * var(--ts)) cubic-bezier(.3, .8, .3, 1); }
 .half-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.half.top { clip-path: polygon(0 0, 100% 0, 100% 36%, 0 44%); }
+.half.top { clip-path: polygon(0 0, 100% 0, 100% 31%, 0 39%); }   /* 斜線比語柔的頭高約 5% 畫面，說話放大時也不會貼到 */
 .half.top .half-bg { background-position: center 42%; }
-.half.bottom { clip-path: polygon(0 44%, 100% 36%, 100% 100%, 0 100%); }
+.half.bottom { clip-path: polygon(0 39%, 100% 31%, 100% 100%, 0 100%); }
 .half.bottom .half-bg { background-position: center 60%; }
 #split.entering .half.bottom { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
 #split.entering .half.top { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
@@ -175,8 +176,8 @@ button { font-family: inherit; color: inherit; }
 .half::after { content: ''; position: absolute; inset: 0; z-index: 2; background: rgba(20, 14, 12, 0.45); opacity: 0; pointer-events: none; transition: opacity calc(300ms * var(--ts)) ease; }
 .half.dim::after { opacity: 1; }
 .half-label { position: absolute; z-index: 3; font-size: 16px; font-weight: 700; color: #fff; background: rgba(74, 59, 54, 0.6); padding: 0.15em 0.7em; border-radius: 999px; }
-.half.top .half-label { left: 3cqw; top: 35cqh; }   /* 放在斜線左上方，不擋婆婆和玲玲的頭 */
-.half.bottom .half-label { right: 3cqw; top: 41cqh; }
+.half.top .half-label { left: 3cqw; top: 30cqh; }   /* 放在斜線左上方，不擋婆婆和玲玲的頭 */
+.half.bottom .half-label { right: 3cqw; top: 36cqh; }
 .half .slot[data-slot="TL"] { left: 26cqw; }
 .half .slot[data-slot="TR"] { left: 74cqw; }
 .half .slot[data-slot="B"] { left: 30cqw; }
@@ -184,7 +185,7 @@ button { font-family: inherit; color: inherit; }
 .half.bottom .fig { transform-origin: 50% 80cqh; }
 .divider { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; transition: opacity calc(400ms * var(--ts)); }
 .divider line { stroke: var(--cream); stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-width: 4px; filter: drop-shadow(0 0 6px rgba(244, 167, 185, 0.95)); }
-.wave { position: absolute; left: 50%; top: 40cqh; transform: translate(-50%, -50%) rotate(-7.8deg); display: flex; align-items: center; gap: 0.9cqw; padding: 0.6cqh 3cqw; border-radius: 999px; background: rgba(74, 59, 54, 0.75); box-shadow: 0 0 2cqh rgba(244, 167, 185, 0.6); }
+.wave { position: absolute; left: 50%; top: 35cqh; transform: translate(-50%, -50%) rotate(-7.8deg); display: flex; align-items: center; gap: 0.9cqw; padding: 0.6cqh 3cqw; border-radius: 999px; background: rgba(74, 59, 54, 0.75); box-shadow: 0 0 2cqh rgba(244, 167, 185, 0.6); }
 .wave i { display: block; width: 0.9cqw; height: 3.2cqh; border-radius: 1cqw; background: var(--pink); transform-origin: center; animation: wave 0.9s ease-in-out infinite; }
 .wave i:nth-child(2n) { animation-delay: -0.3s; } .wave i:nth-child(3n) { animation-delay: -0.6s; } .wave i:nth-child(5n) { animation-delay: -0.45s; }
 .wave span { margin-left: 1.5cqw; font-size: 16px; font-weight: 700; color: var(--cream); white-space: nowrap; }
@@ -208,31 +209,41 @@ button { font-family: inherit; color: inherit; }
 /* ───────── 對話框 ───────── */
 #dialog {
   z-index: 4;
-  position: absolute; left: 3cqw; right: 3cqw; bottom: 2.2cqh; height: 25.5cqh;
-  padding: 3.4cqh 5.5cqw 2.4cqh; border-radius: 4.5cqw;
-  background: rgba(255, 248, 238, 0.9); border: 2px solid var(--pink);
-  box-shadow: 0 0 0 1.2cqw rgba(255, 248, 238, 0.35), 0 1cqh 3cqh rgba(74, 59, 54, 0.3);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  opacity: 0; transform: translateY(2cqh); transition: opacity calc(250ms * var(--ts)), transform calc(250ms * var(--ts)), background 300ms, border-color 300ms;
+  /* 從左到右貼齊畫面底部的一整片（上方圓角），立繪的下緣不管在哪裡都藏得住 */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 27.7cqh;
+  padding: 3.8cqh 8cqw 4.2cqh; border-radius: 5.5cqw 5.5cqw 0 0;
+  /* 不透明的奶油色信紙：上亮下暖的漸層，外框玫瑰金細線＋內側一圈淡粉細線 */
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #FFFBF5 0%, #FBF0E5 100%);
+  border: 1.5px solid #DDB59C; border-bottom: 0;
+  box-shadow: 0 -0.8cqh 2.6cqh rgba(58, 38, 34, 0.3), 0 -0.2cqh 0.6cqh rgba(58, 38, 34, 0.18), inset 0 0 0 1.4cqw #FFFAF3, inset 0 0 0 calc(1.4cqw + 1px) rgba(233, 135, 158, 0.4);
+  opacity: 0; transform: translateY(2cqh); transition: opacity calc(250ms * var(--ts)), transform calc(250ms * var(--ts));
   pointer-events: none;
 }
+/* 下方一條金色細線，兩端淡出 */
+#dialog::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: 2.6cqh; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 178, 106, 0.75), transparent); }
 #dialog.show { opacity: 1; transform: none; }
-.nameplate { position: absolute; left: 4.5cqw; top: 0; transform: translateY(-55%); padding: 0.25em 1.1em; border-radius: 999px; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); color: #fff; font-weight: 700; font-size: max(16px, 4.4cqw); letter-spacing: 0.1em; box-shadow: 0 0.4cqh 1cqh rgba(196, 92, 118, 0.4); border: 2px solid var(--cream); }
+.nameplate { position: absolute; left: 6.5cqw; top: 0; transform: translateY(-58%); padding: 0.22em 1.15em 0.26em; border-radius: 999px; background: linear-gradient(180deg, #F3A9BC 0%, #DE7D97 100%); color: #fff; font-weight: 700; font-size: max(16px, 4.4cqw); letter-spacing: 0.14em; text-shadow: 0 1px 2px rgba(150, 50, 80, 0.35); box-shadow: 0 0 0 1.5px #FFF8EE, 0 0 0 2.5px rgba(221, 181, 156, 0.9), 0 0.6cqh 1.4cqh rgba(150, 70, 90, 0.35); }
 .nameplate:empty { display: none; }
-.dialog-text { font-size: clamp(18px, 4.9cqw, 20px); line-height: 1.75; letter-spacing: 0.03em; color: var(--cocoa); white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
-.next-mark { position: absolute; right: 4.5cqw; bottom: 1.6cqh; color: var(--pink-deep); font-size: 16px; opacity: 0; }
+.dialog-text { font-size: clamp(18px, 4.9cqw, 20px); line-height: 1.75; letter-spacing: 0.04em; color: var(--cocoa); white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
+.next-mark { position: absolute; right: 7cqw; bottom: 3.4cqh; color: var(--pink-deep); font-size: 15px; opacity: 0; }
 #dialog.done .next-mark { opacity: 1; animation: bob 0.9s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(0.6cqh); } }
-/* 旁白（內心）：深色毛玻璃、斜體淡灰字、沒有名牌 */
-#dialog.narr { background: rgba(48, 38, 42, 0.72); border: 1px dashed rgba(255, 248, 238, 0.45); box-shadow: 0 1cqh 3cqh rgba(0, 0, 0, 0.35); }
-#dialog.narr .dialog-text { font-style: italic; color: #E4DCD8; }
-#dialog.narr .next-mark { color: #E4DCD8; }
-#dialog.in-split { height: 24cqh; }
+/* 旁白（內心）：不透明的深可可色，金色細框，斜體淡色字、沒有名牌 */
+#dialog.narr {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 235, 220, 0.08), rgba(255, 235, 220, 0) 60%), linear-gradient(180deg, #3D3035 0%, #2A2125 100%);
+  border-color: rgba(217, 178, 106, 0.55);
+  box-shadow: 0 -0.8cqh 2.6cqh rgba(0, 0, 0, 0.4), inset 0 0 0 1.4cqw rgba(0, 0, 0, 0), inset 0 0 0 calc(1.4cqw + 1px) rgba(255, 238, 226, 0.16);
+}
+#dialog.narr .dialog-text { font-style: italic; color: #EDE3DD; }
+#dialog.narr .next-mark { color: #E8C9CF; }
+#dialog.in-split { height: 26.2cqh; }
 /* 選項的題目寫在對話框裡 */
 /* 選項時對話框拉高，題目在上，兩個選項排在對話框裡，人物的臉不會被擋住 */
-#dialog.prompt { height: 40cqh; padding-top: 2.6cqh; }
+#dialog.prompt { height: 42cqh; padding-top: 3cqh; }
 #dialog.prompt .dialog-text { height: auto; text-align: center; font-weight: 700; }
-#choices.in-box { top: auto; bottom: 4.2cqh; left: 7cqw; right: 7cqw; height: 30cqh; justify-content: flex-end; gap: 1.4cqh; }
+#choices.in-box { top: auto; bottom: 5cqh; left: 8cqw; right: 8cqw; height: 30cqh; justify-content: flex-end; gap: 1.4cqh; }
 #choices.in-box .choice-btn { padding: 0.75em 1em; font-size: max(16px, 4.3cqw); line-height: 1.45; box-shadow: 0 0.4cqh 1cqh rgba(74, 59, 54, 0.18); }
 
 /* ───────── 選項 ───────── */

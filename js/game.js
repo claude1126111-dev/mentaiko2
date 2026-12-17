@@ -253,6 +253,7 @@ export function createGame(ui) {
     const shade = new Image(); shade.className = 'shade'; shade.alt = '';
     setShade(shade, data.sprite);
     wrap.appendChild(img); wrap.appendChild(shade); fig.appendChild(wrap); host.appendChild(fig);
+    if (!el.dialog.classList.contains('show')) hideDialog();   // 人物一上場，空的對話框就先出來擋住下緣
     if (!instant) loadImage(img.src).then(() => requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter'))));
     if (hop) fig.classList.add('hop');
   }

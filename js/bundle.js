@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T08:13:05.432Z
+// 產生時間：2026-12-17T08:33:30.810Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -4027,6 +4027,7 @@ function createGame(ui) {
     const shade = new Image(); shade.className = 'shade'; shade.alt = '';
     setShade(shade, data.sprite);
     wrap.appendChild(img); wrap.appendChild(shade); fig.appendChild(wrap); host.appendChild(fig);
+    if (!el.dialog.classList.contains('show')) hideDialog();   // 人物一上場，空的對話框就先出來擋住下緣
     if (!instant) loadImage(img.src).then(() => requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('enter'))));
     if (hop) fig.classList.add('hop');
   }
