@@ -123,7 +123,9 @@ button { font-family: inherit; color: inherit; }
    不校正的話換表情時頭會左右上下跳幾個像素），由 game.js 依圖片設定。 */
 .fig img, .fig .shade { position: absolute; left: 50%; height: calc(var(--himg) * var(--S) * var(--k, 1));
   top: calc(var(--floor) - var(--topcm) * var(--S) + var(--dy, 0) * var(--himg) * var(--S) / 100);
-  transform: translateX(calc(-50% + var(--dx, 0) * 1%)); max-width: none; }
+  transform: translateX(calc(-50% + var(--dx, 0) * 1%)); max-width: none;
+  /* 最下緣再做一點點淡出，萬一從對話框兩側露出一角也不會是一條硬邊 */
+  -webkit-mask-image: linear-gradient(to bottom, #000 96%, transparent); mask-image: linear-gradient(to bottom, #000 96%, transparent); }
 .fig img { transition: opacity calc(200ms * var(--ts)) ease; filter: drop-shadow(0 0.6cqh 1.4cqh rgba(0, 0, 0, 0.25)); will-change: opacity; }
 /* 沒在說話的人變暗：疊一張固定 brightness(0.6) 的同一張立繪，淡入淡出它的 opacity（只動 opacity，手機上才順）。
    以前是直接動 filter，手機每一格都要重畫整張圖，會卡。 */
@@ -226,6 +228,12 @@ button { font-family: inherit; color: inherit; }
 #dialog.narr .dialog-text { font-style: italic; color: #E4DCD8; }
 #dialog.narr .next-mark { color: #E4DCD8; }
 #dialog.in-split { height: 24cqh; }
+/* 選項的題目寫在對話框裡 */
+/* 選項時對話框拉高，題目在上，兩個選項排在對話框裡，人物的臉不會被擋住 */
+#dialog.prompt { height: 40cqh; padding-top: 2.6cqh; }
+#dialog.prompt .dialog-text { height: auto; text-align: center; font-weight: 700; }
+#choices.in-box { top: auto; bottom: 4.2cqh; left: 7cqw; right: 7cqw; height: 30cqh; justify-content: flex-end; gap: 1.4cqh; }
+#choices.in-box .choice-btn { padding: 0.75em 1em; font-size: max(16px, 4.3cqw); line-height: 1.45; box-shadow: 0 0.4cqh 1cqh rgba(74, 59, 54, 0.18); }
 
 /* ───────── 選項 ───────── */
 #choices { z-index: 5; position: absolute; left: 6cqw; right: 6cqw; top: 26cqh; bottom: 30cqh; display: none; flex-direction: column; justify-content: center; gap: 2.4cqh; cursor: default; }

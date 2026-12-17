@@ -257,9 +257,9 @@ export function createGame(ui) {
     if (hop) fig.classList.add('hop');
   }
   function leaveFig(fig, instant) {
-    if (instant) { fig.remove(); return; }
+    if (instant) { fig.remove(); syncDialog(); return; }
     fig.classList.add('leave');
-    setTimeout(() => fig.remove(), T(300));
+    setTimeout(() => { fig.remove(); syncDialog(); }, T(300));
   }
   function clearStage(instant = false) {
     state.stage = {};
@@ -281,7 +281,23 @@ export function createGame(ui) {
   }
 
   // ───────────── 對話框與打字 ─────────────
-  function hideDialog() { el.dialog.classList.remove('show', 'done'); }
+  // 立繪只畫到腰或大腿，切口一直藏在對話框後面。所以畫面上還有人物時，對話框不收起來，只把字清空；
+  // 人物都離場（淡出完、從畫面拿掉）之後，空的對話框才收起來。這樣永遠看不到沒有下半身的立繪。
+  function figsOnStage(includeLeaving) {
+    return !!el.play.querySelector(includeLeaving ? '.fig' : '.fig:not(.leave)');
+  }
+  function hideDialog() {
+    el.dialog.classList.remove('done', 'prompt');
+    if (figsOnStage(true)) {
+      el.name.textContent = ''; el.text.textContent = '';
+      el.dialog.classList.remove('narr');
+      el.dialog.classList.toggle('in-split', state.split);
+      el.dialog.classList.add('show', 'idle');
+    } else el.dialog.classList.remove('show', 'idle');
+  }
+  function syncDialog() {
+    if (el.dialog.classList.contains('idle') && !figsOnStage(true)) el.dialog.classList.remove('show', 'idle', 'prompt');
+  }
   function typeText(text) {
     const speed = skip ? 0 : SPEEDS[ui.settings().speed] ?? 38;
     el.text.textContent = '';
@@ -302,7 +318,7 @@ export function createGame(ui) {
     el.name.textContent = name;
     el.dialog.classList.toggle('narr', narr);
     el.dialog.classList.toggle('in-split', state.split);
-    el.dialog.classList.remove('done');
+    el.dialog.classList.remove('done', 'idle', 'prompt');
     el.dialog.classList.add('show');
     setWaiting('typing');
     const my = session;
@@ -729,10 +745,16 @@ export function createGame(ui) {
       if (msgMode) {
         el.phone.classList.add('with-replies');
         const h = document.createElement('p'); h.className = 'hint'; h.textContent = ev.q; host.appendChild(h);
-      } else {
+      } else if (inSplit) {
         const q = document.createElement('div'); q.className = 'question'; q.textContent = ev.q; host.appendChild(q);
+      } else {
+        // 題目寫在對話框裡：對話框也順便蓋住立繪的切口
+        el.name.textContent = ''; el.text.textContent = ev.q;
+        el.dialog.classList.remove('narr', 'idle', 'done', 'in-split');
+        el.dialog.classList.add('show', 'prompt');
       }
       el.choices.classList.toggle('in-split', inSplit);
+      el.choices.classList.toggle('in-box', !inSplit && !msgMode);
       ev.options.forEach((o, i) => {
         const b = document.createElement('button');
         b.className = msgMode ? 'reply-btn' : 'choice-btn';
@@ -759,11 +781,12 @@ export function createGame(ui) {
     const opt = ev.options[pick];
     addLog('choice', '', msgMode ? `📱「${opt.msg}」` : opt.text);
     await wait(260);
-    el.choices.classList.remove('show', 'in-split');
+    el.choices.classList.remove('show', 'in-split', 'in-box');
     el.phoneReplies.classList.remove('show');
     el.choices.innerHTML = '';
     el.phoneReplies.innerHTML = '';
     el.phone.classList.remove('with-replies');
+    if (el.dialog.classList.contains('prompt')) hideDialog();
     state.aff += opt.score;
     setAff(state.aff, opt.score);
     if (msgMode) {
@@ -826,9 +849,9 @@ export function createGame(ui) {
     setSpeaking(egg.t === 'line' ? char : null);
     addLog(egg.t, egg.t === 'line' ? egg.who : '', egg.text);
     await showText(egg.text, { name: egg.t === 'line' ? egg.who : '', narr: egg.t === 'narr' });
+    clearStage();
     hideDialog();
     if (egg.cg) await showCg(egg.cg);
-    clearStage();
 
     // 破關：解鎖全部章節，清掉進行中的存檔
     saveKey('cleared', true);
@@ -933,7 +956,7 @@ export function createGame(ui) {
     toggleMenu(false);
     el.menu.classList.remove('show');
     el.log.classList.remove('show');
-    el.choices.classList.remove('show', 'in-split'); el.choices.innerHTML = '';
+    el.choices.classList.remove('show', 'in-split', 'in-box'); el.choices.innerHTML = '';
     hideDialog();
     hideLoading();
     el.phone.classList.remove('show', 'leaving', 'with-replies'); el.phoneReplies.classList.remove('show');
@@ -950,6 +973,7 @@ export function createGame(ui) {
     el.bgLayer.style.filter = ''; el.bgLayer.style.transform = '';
     el.tint.classList.remove('night');
     for (const s of Object.values(slotEl)) s.innerHTML = '';
+    el.dialog.classList.remove('show', 'idle', 'prompt', 'done');
     for (const k of ['chapter', 'idx', 'bg', 'split', 'phone', 'stage', 'waiting']) delete el.game.dataset[k];
     lastWaiting = '';
   }
