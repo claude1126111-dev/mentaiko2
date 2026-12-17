@@ -287,12 +287,25 @@ export function createGame(ui) {
   function figsOnStage(includeLeaving) {
     return !!el.play.querySelector(includeLeaving ? '.fig' : '.fig:not(.leave)');
   }
+  // 對話框配色依劇情調性（css/style.css 的 data-tone）
+  const BG_TONE = { bedroom_morning: 'morning', home_kitchen: 'morning', aquarium: 'aqua', harbor_market: 'market',
+    french_restaurant: 'sunset', living_room_night: 'night', office: 'office', sougetsu_room: 'tense', entrance: 'lamp' };
+  function toneFor() {
+    const ch = state.chapter, bg = state.bg && state.bg.id;
+    if (ch === 'ch8') return 'lamp';                        // 終幕＋結局：深夜回家的暖燈
+    if (state.split || ch === 'ch7') return 'thaw';         // 第七幕：用愛感化
+    if (ch === 'ch6' && bg === 'home_kitchen') return 'lamp'; // 鴻門宴同一時間，家裡的廚房
+    return BG_TONE[bg] || 'morning';
+  }
+  // 只在對話框要出現時換色，畫面上正在顯示的對話框不會突然變色
+  function applyTone() { const t = toneFor(); if (el.game.dataset.tone !== t) el.game.dataset.tone = t; }
   function hideDialog() {
     el.dialog.classList.remove('done', 'prompt');
     if (figsOnStage(true)) {
       el.name.textContent = ''; el.text.textContent = '';
       el.dialog.classList.remove('narr');
       el.dialog.classList.toggle('in-split', state.split);
+      if (!el.dialog.classList.contains('show')) applyTone();
       el.dialog.classList.add('show', 'idle');
     } else el.dialog.classList.remove('show', 'idle');
   }
@@ -320,6 +333,7 @@ export function createGame(ui) {
     el.dialog.classList.toggle('narr', narr);
     el.dialog.classList.toggle('in-split', state.split);
     el.dialog.classList.remove('done', 'idle', 'prompt');
+    if (!el.dialog.classList.contains('show') || el.game.dataset.tone !== toneFor()) applyTone();
     el.dialog.classList.add('show');
     setWaiting('typing');
     const my = session;
@@ -752,6 +766,7 @@ export function createGame(ui) {
         // 題目寫在對話框裡：對話框也順便蓋住立繪的切口
         el.name.textContent = ''; el.text.textContent = ev.q;
         el.dialog.classList.remove('narr', 'idle', 'done', 'in-split');
+        applyTone();
         el.dialog.classList.add('show', 'prompt');
       }
       el.choices.classList.toggle('in-split', inSplit);

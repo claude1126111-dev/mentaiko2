@@ -207,59 +207,70 @@ button { font-family: inherit; color: inherit; }
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-1.2cqw, 0.4cqh); } 40% { transform: translate(1.2cqw, -0.4cqh); } 60% { transform: translate(-0.8cqw, 0.2cqh); } 80% { transform: translate(0.8cqw, -0.2cqh); } }
 
 /* ───────── 對話框 ───────── */
+/* 對話框配色跟著劇情調性走（#game 的 data-tone，由 game.js 依幕與場景設定）。
+   大面積的紙色飽和度都壓得很低，名牌只用霧面的中間色，避免刺眼。 */
+#game { /* 生日早晨：陽光、奶油、淡杏桃 */ --d-top: #FFFAF3; --d-bot: #F7EDE2; --d-border: #D8BAA4; --d-inner: rgba(200, 145, 150, 0.32); --d-ink: #4A3B36; --d-accent: rgba(206, 172, 120, 0.7); --d-plate1: #D99CA8; --d-plate2: #C48694; --d-ntop: #3D3134; --d-nbot: #2C2326; --d-nborder: rgba(206, 172, 120, 0.42); --d-nink: #EDE3DD; }
+#game[data-tone="aqua"] { /* 海洋館：霧藍、淡水光 */ --d-top: #F7FAFA; --d-bot: #E8EFF0; --d-border: #AFC2C7; --d-inner: rgba(120, 158, 170, 0.32); --d-ink: #34444A; --d-accent: rgba(150, 182, 192, 0.75); --d-plate1: #93B0B9; --d-plate2: #7B97A1; --d-ntop: #2D3A3F; --d-nbot: #20292D; --d-nborder: rgba(150, 182, 192, 0.38); --d-nink: #E2ECEE; }
+#game[data-tone="market"] { /* 港邊魚市場：亞麻、沙色、海鹽綠 */ --d-top: #FFF9F1; --d-bot: #F3EADD; --d-border: #CDB497; --d-inner: rgba(150, 165, 150, 0.32); --d-ink: #463C32; --d-accent: rgba(196, 165, 112, 0.7); --d-plate1: #9DB2A8; --d-plate2: #84998F; --d-ntop: #3A332C; --d-nbot: #29241F; --d-nborder: rgba(196, 165, 112, 0.4); --d-nink: #EEE6DC; }
+#game[data-tone="sunset"] { /* 法式餐廳：香檳、夕陽玫瑰 */ --d-top: #FFF8F3; --d-bot: #F5E8E1; --d-border: #D3B0A1; --d-inner: rgba(190, 135, 128, 0.32); --d-ink: #4B3934; --d-accent: rgba(206, 168, 118, 0.75); --d-plate1: #D0A097; --d-plate2: #B98A82; --d-ntop: #3E2F30; --d-nbot: #2C2223; --d-nborder: rgba(206, 168, 118, 0.42); --d-nink: #EFE3DE; }
+#game[data-tone="night"] { /* 腹黑的夜晚：煙燻梅子、落地燈 */ --d-top: #F3EDEB; --d-bot: #E5DBDA; --d-border: #A8939A; --d-inner: rgba(140, 108, 122, 0.32); --d-ink: #3E3236; --d-accent: rgba(186, 152, 112, 0.6); --d-plate1: #A28591; --d-plate2: #8A6F7C; --d-ntop: #2D2428; --d-nbot: #1E181B; --d-nborder: rgba(176, 140, 152, 0.34); --d-nink: #E9DFE1; }
+#game[data-tone="office"] { /* 總經理辦公室：冷灰、鋼藍 */ --d-top: #F8F9FA; --d-bot: #EBEDF0; --d-border: #AFB5BD; --d-inner: rgba(118, 128, 144, 0.28); --d-ink: #33373D; --d-accent: rgba(160, 166, 176, 0.7); --d-plate1: #929BA8; --d-plate2: #7A8390; --d-ntop: #2C3035; --d-nbot: #1F2226; --d-nborder: rgba(160, 166, 176, 0.36); --d-nink: #E4E7EB; }
+#game[data-tone="tense"] { /* 蒼月鴻門宴：和紙、墨、暗朱 */ --d-top: #F6F2EC; --d-bot: #E7E0D6; --d-border: #A0927F; --d-inner: rgba(150, 72, 64, 0.26); --d-ink: #2F2A27; --d-accent: rgba(160, 82, 70, 0.5); --d-plate1: #946660; --d-plate2: #7B524D; --d-ntop: #2A2425; --d-nbot: #1B1718; --d-nborder: rgba(160, 92, 82, 0.38); --d-nink: #ECE4E0; }
+#game[data-tone="thaw"] { /* 用愛感化：灰紫、溫柔玫瑰 */ --d-top: #F8F4F3; --d-bot: #ECE4E3; --d-border: #BAA4A8; --d-inner: rgba(168, 122, 136, 0.3); --d-ink: #3E3437; --d-accent: rgba(198, 164, 122, 0.6); --d-plate1: #B58F99; --d-plate2: #9D7883; --d-ntop: #33292D; --d-nbot: #251E21; --d-nborder: rgba(190, 150, 158, 0.36); --d-nink: #EDE4E6; }
+#game[data-tone="lamp"] { /* 深夜回家：暖燈、蜂蜜米色 */ --d-top: #FFF8EE; --d-bot: #F4E8D8; --d-border: #D0B192; --d-inner: rgba(196, 150, 110, 0.3); --d-ink: #4A3B30; --d-accent: rgba(208, 168, 106, 0.72); --d-plate1: #CFA290; --d-plate2: #B98B7A; --d-ntop: #3B3029; --d-nbot: #2A221D; --d-nborder: rgba(208, 168, 106, 0.42); --d-nink: #EFE5DA; }
 #dialog {
   z-index: 4;
   /* 從左到右貼齊畫面底部的一整片（上方圓角），立繪的下緣不管在哪裡都藏得住 */
   position: absolute; left: 0; right: 0; bottom: 0; height: 27.7cqh;
   padding: 3.8cqh 8cqw 4.2cqh; border-radius: 5.5cqw 5.5cqw 0 0;
-  /* 不透明的奶油色信紙：上亮下暖的漸層，外框玫瑰金細線＋內側一圈淡粉細線 */
+  /* 不透明的信紙：上亮下暖的漸層，外框細線＋內側一圈淡色細線 */
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%),
-    linear-gradient(180deg, #FFFBF5 0%, #FBF0E5 100%);
-  border: 1.5px solid #DDB59C; border-bottom: 0;
-  box-shadow: 0 -0.8cqh 2.6cqh rgba(58, 38, 34, 0.3), 0 -0.2cqh 0.6cqh rgba(58, 38, 34, 0.18), inset 0 0 0 1.4cqw #FFFAF3, inset 0 0 0 calc(1.4cqw + 1px) rgba(233, 135, 158, 0.4);
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--d-top) 0%, var(--d-bot) 100%);
+  border: 1.5px solid var(--d-border); border-bottom: 0;
+  box-shadow: 0 -0.8cqh 2.6cqh rgba(40, 30, 28, 0.28), 0 -0.2cqh 0.6cqh rgba(40, 30, 28, 0.16), inset 0 0 0 1.4cqw rgba(255, 255, 255, 0), inset 0 0 0 calc(1.4cqw + 1px) var(--d-inner);
   opacity: 0; transform: translateY(2cqh); transition: opacity calc(250ms * var(--ts)), transform calc(250ms * var(--ts));
   pointer-events: none;
 }
-/* 下方一條金色細線，兩端淡出 */
-#dialog::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: 2.6cqh; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 178, 106, 0.75), transparent); }
+/* 下方一條細線，兩端淡出 */
+#dialog::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: 2.6cqh; height: 1px; background: linear-gradient(90deg, transparent, var(--d-accent), transparent); }
 #dialog.show { opacity: 1; transform: none; }
-.nameplate { position: absolute; left: 6.5cqw; top: 0; transform: translateY(-58%); padding: 0.22em 1.15em 0.26em; border-radius: 999px; background: linear-gradient(180deg, #F3A9BC 0%, #DE7D97 100%); color: #fff; font-weight: 700; font-size: max(16px, 4.4cqw); letter-spacing: 0.14em; text-shadow: 0 1px 2px rgba(150, 50, 80, 0.35); box-shadow: 0 0 0 1.5px #FFF8EE, 0 0 0 2.5px rgba(221, 181, 156, 0.9), 0 0.6cqh 1.4cqh rgba(150, 70, 90, 0.35); }
+.nameplate { position: absolute; left: 6.5cqw; top: 0; transform: translateY(-58%); padding: 0.22em 1.15em 0.26em; border-radius: 999px; background: linear-gradient(180deg, var(--d-plate1) 0%, var(--d-plate2) 100%); color: #fff; font-weight: 700; font-size: max(16px, 4.4cqw); letter-spacing: 0.14em; text-shadow: 0 1px 2px rgba(40, 30, 30, 0.3); box-shadow: 0 0 0 1.5px var(--d-top), 0 0 0 2.5px var(--d-border), 0 0.6cqh 1.4cqh rgba(40, 30, 30, 0.22); }
 .nameplate:empty { display: none; }
-.dialog-text { font-size: clamp(18px, 4.9cqw, 20px); line-height: 1.75; letter-spacing: 0.04em; color: var(--cocoa); white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
-.next-mark { position: absolute; right: 7cqw; bottom: 3.4cqh; color: var(--pink-deep); font-size: 15px; opacity: 0; }
+.dialog-text { font-size: clamp(18px, 4.9cqw, 20px); line-height: 1.75; letter-spacing: 0.04em; color: var(--d-ink); white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
+.next-mark { position: absolute; right: 7cqw; bottom: 3.4cqh; color: var(--d-plate2); font-size: 15px; opacity: 0; }
 #dialog.done .next-mark { opacity: 1; animation: bob 0.9s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(0.6cqh); } }
-/* 旁白（內心）：不透明的深可可色，金色細框，斜體淡色字、沒有名牌 */
+/* 旁白（內心）：同一個調性的深色版，斜體淡色字、沒有名牌 */
 #dialog.narr {
-  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 235, 220, 0.08), rgba(255, 235, 220, 0) 60%), linear-gradient(180deg, #3D3035 0%, #2A2125 100%);
-  border-color: rgba(217, 178, 106, 0.55);
-  box-shadow: 0 -0.8cqh 2.6cqh rgba(0, 0, 0, 0.4), inset 0 0 0 1.4cqw rgba(0, 0, 0, 0), inset 0 0 0 calc(1.4cqw + 1px) rgba(255, 238, 226, 0.16);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 240, 230, 0.07), rgba(255, 240, 230, 0) 60%), linear-gradient(180deg, var(--d-ntop) 0%, var(--d-nbot) 100%);
+  border-color: var(--d-nborder);
+  box-shadow: 0 -0.8cqh 2.6cqh rgba(0, 0, 0, 0.38), inset 0 0 0 1.4cqw rgba(0, 0, 0, 0), inset 0 0 0 calc(1.4cqw + 1px) rgba(255, 240, 230, 0.12);
 }
-#dialog.narr .dialog-text { font-style: italic; color: #EDE3DD; }
-#dialog.narr .next-mark { color: #E8C9CF; }
+#dialog.narr .dialog-text { font-style: italic; color: var(--d-nink); }
+#dialog.narr .next-mark { color: var(--d-nink); }
 #dialog.in-split { height: 26.2cqh; }
 /* 選項的題目寫在對話框裡 */
 /* 選項時對話框拉高，題目在上，兩個選項排在對話框裡，人物的臉不會被擋住 */
 #dialog.prompt { height: 42cqh; padding-top: 3cqh; }
 #dialog.prompt .dialog-text { height: auto; text-align: center; font-weight: 700; }
 #choices.in-box { top: auto; bottom: 5cqh; left: 8cqw; right: 8cqw; height: 30cqh; justify-content: flex-end; gap: 1.4cqh; }
-#choices.in-box .choice-btn { padding: 0.75em 1em; font-size: max(16px, 4.3cqw); line-height: 1.45; box-shadow: 0 0.4cqh 1cqh rgba(74, 59, 54, 0.18); }
+#choices.in-box .choice-btn { padding: 0.75em 1em; font-size: max(16px, 4.3cqw); line-height: 1.45; box-shadow: 0 0.4cqh 1cqh rgba(40, 30, 28, 0.14); }
 
 /* ───────── 選項 ───────── */
 #choices { z-index: 5; position: absolute; left: 6cqw; right: 6cqw; top: 26cqh; bottom: 30cqh; display: none; flex-direction: column; justify-content: center; gap: 2.4cqh; cursor: default; }
 #choices.show { display: flex; }
 #choices .question { align-self: center; padding: 0.4em 1.2em; border-radius: 999px; background: rgba(74, 59, 54, 0.75); color: var(--cream); font-weight: 700; font-size: max(16px, 4.3cqw); text-align: center; margin-bottom: 0.6cqh; }
 .choice-btn {
-  border: 2px solid var(--pink); border-radius: 4cqw; padding: 1.1em 1.1em; cursor: pointer;
-  background: rgba(255, 248, 238, 0.95); color: var(--cocoa); font-size: max(17px, 4.6cqw); font-weight: 500; line-height: 1.55; text-align: left;
+  border: 1.5px solid var(--d-border); border-radius: 4cqw; padding: 1.1em 1.1em; cursor: pointer;
+  background: var(--d-top); color: var(--d-ink); font-size: max(17px, 4.6cqw); font-weight: 500; line-height: 1.55; text-align: left;
   box-shadow: 0 0.8cqh 2cqh rgba(74, 59, 54, 0.28);
   animation: choice-in calc(350ms * var(--ts)) cubic-bezier(.2, .9, .3, 1.2) both;
   transition: transform 120ms, background 200ms, opacity 300ms;
 }
 .choice-btn:nth-of-type(2) { animation-delay: calc(90ms * var(--ts)); }
 .choice-btn:active { transform: scale(0.96); }
-.choice-btn.picked { background: var(--pink-soft); border-color: var(--pink-deep); }
+.choice-btn.picked { background: var(--d-bot); border-color: var(--d-plate2); box-shadow: 0 0 0 1px var(--d-plate2); }
 .choice-btn.faded { opacity: 0; }
 @keyframes choice-in { from { opacity: 0; transform: translateY(2cqh) scale(0.96); } }
 #choices.in-split { top: 56cqh; bottom: 3cqh; left: 4cqw; right: 4cqw; gap: 1.4cqh; }
