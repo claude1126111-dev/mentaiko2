@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-18T04:40:15.080Z
+// 產生時間：2026-12-18T05:05:27.743Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
