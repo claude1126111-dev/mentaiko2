@@ -1,5 +1,5 @@
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-17T10:04:36.213Z
+// 產生時間：2026-12-18T04:10:14.638Z
 export default {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -19,7 +19,7 @@ export default {
    ]
   },
   "lingling": {
-   "name": "鄺玲玲",
+   "name": "玲玲",
    "tall": false,
    "defaultSprite": "lingling_cold",
    "sprites": [
@@ -103,7 +103,7 @@ export default {
     "min": 20,
     "max": 24,
     "t": "line",
-    "who": "鄺玲玲",
+    "who": "玲玲",
     "text": "明年生日，換我帶你去看真的信天翁。",
     "char": "lingling",
     "expr": "微笑",
@@ -208,7 +208,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "醒了？剛好，蛋快好了。",
      "char": "lingling",
      "expr": "微笑",
@@ -224,7 +224,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我說過，以後的每一個早晨都要給你。生日也一樣。",
      "char": "lingling",
      "expr": "溫柔",
@@ -263,7 +263,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……一早就這樣，我會捨不得讓你吃早餐。",
      "char": "lingling",
      "expr": "害羞",
@@ -275,7 +275,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "滾水下鍋，六分半，立刻泡冰水。我練了一個禮拜。",
      "char": "lingling",
      "expr": "微笑",
@@ -309,7 +309,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "嗯。有你在，就很快樂了。",
      "char": "lingling",
      "expr": "溫柔",
@@ -330,7 +330,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你每次都這樣說。",
      "char": "lingling",
      "expr": "微笑",
@@ -364,7 +364,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……",
      "char": "lingling",
      "expr": "驚訝",
@@ -378,7 +378,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……比我自己吃的好吃。",
      "char": "lingling",
      "expr": "害羞",
@@ -390,7 +390,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你從來沒有吃不下過。",
      "char": "lingling",
      "expr": "微笑",
@@ -411,14 +411,14 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "今天我放了一整天假，手機也關靜音了。",
      "char": "lingling"
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
-     "text": "今天的鄺玲玲，只屬於你。",
+     "who": "玲玲",
+     "text": "今天的玲玲，只屬於你。",
      "char": "lingling",
      "expr": "溫柔",
      "sprite": "lingling_gentle"
@@ -464,7 +464,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……人好多。",
      "char": "lingling",
      "expr": "冷淡",
@@ -493,7 +493,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你看魚的表情，跟看菜單一樣。",
      "char": "lingling",
      "expr": "微笑",
@@ -514,7 +514,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……信天翁。",
      "char": "lingling",
      "expr": "驚訝",
@@ -528,7 +528,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "原來真的長這樣。比娃娃還呆。",
      "char": "lingling",
      "expr": "溫柔",
@@ -557,7 +557,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "它會吃醋。",
      "char": "lingling",
      "expr": "微笑",
@@ -573,7 +573,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……不行。",
      "char": "lingling",
      "expr": "冷淡",
@@ -585,7 +585,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……我也是。",
      "char": "lingling",
      "expr": "害羞",
@@ -593,7 +593,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "那天是我人生中，最幸運的一天。",
      "char": "lingling",
      "expr": "溫柔",
@@ -641,7 +641,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你每次都說哪裡是天堂。",
      "char": "lingling",
      "expr": "微笑",
@@ -690,7 +690,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……謝謝阿姨。",
      "char": "lingling",
      "expr": "害羞",
@@ -707,7 +707,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "她是我女朋友。",
      "char": "lingling",
      "expr": "堅定",
@@ -738,7 +738,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "重頭戲？",
      "char": "lingling"
     },
@@ -752,7 +752,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……你什麼時候變得這麼會。",
      "char": "lingling",
      "expr": "溫柔",
@@ -809,7 +809,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "不是。今天是私事。",
      "char": "lingling",
      "expr": "冷淡",
@@ -817,7 +817,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "很重要的私事。",
      "char": "lingling",
      "expr": "溫柔",
@@ -843,7 +843,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "是你訂位的時候，在備註寫了『壽星超愛明太子』吧。",
      "char": "lingling",
      "expr": "微笑",
@@ -911,7 +911,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……很暖。",
      "char": "lingling",
      "expr": "感動",
@@ -919,7 +919,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我最喜歡歪掉的那邊。",
      "char": "lingling",
      "expr": "溫柔",
@@ -931,7 +931,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "信天翁？",
      "char": "lingling",
      "expr": "驚訝",
@@ -948,7 +948,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……那很適合我。",
      "char": "lingling",
      "expr": "微笑",
@@ -961,7 +961,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "語柔，你知道我剛剛許了什麼願嗎？",
      "char": "lingling"
     },
@@ -973,7 +973,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "那我不說。我用做的。",
      "char": "lingling",
      "expr": "溫柔",
@@ -986,7 +986,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "三十一年來，我第一次覺得生日是值得慶祝的日子。",
      "char": "lingling",
      "expr": "溫柔",
@@ -994,7 +994,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "因為今年，有你在。",
      "char": "lingling",
      "expr": "溫柔",
@@ -1023,7 +1023,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……說好了。不准反悔。",
      "char": "lingling",
      "expr": "害羞",
@@ -1048,7 +1048,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "花了也很可愛。",
      "char": "lingling",
      "expr": "微笑",
@@ -1084,7 +1084,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "怎麼了？",
      "char": "lingling"
     },
@@ -1098,7 +1098,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "嗯。回家。",
      "char": "lingling",
      "expr": "微笑",
@@ -1145,7 +1145,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "很開心。",
      "char": "lingling",
      "expr": "微笑",
@@ -1158,7 +1158,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "不過，還差一個禮物。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1184,7 +1184,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "今天一整天，牽著我的手到處跑的你，好可愛。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1192,7 +1192,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我忍了很久。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1210,7 +1210,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "壽星最大，對吧？",
      "char": "lingling",
      "expr": "腹黑",
@@ -1239,7 +1239,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……",
      "char": "lingling",
      "expr": "驚訝",
@@ -1248,7 +1248,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你知道自己在說什麼嗎？",
      "char": "lingling",
      "expr": "腹黑",
@@ -1264,7 +1264,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "很好。那就不准喊停。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1276,7 +1276,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "平常是給外人看的。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1289,7 +1289,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "這個樣子，只有你看得到。",
      "char": "lingling",
      "expr": "溫柔",
@@ -1317,7 +1317,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "語柔。",
      "char": "lingling",
      "expr": "腹黑",
@@ -1325,7 +1325,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "生日快樂……是我該跟自己說的。因為我有你。",
      "char": "lingling",
      "expr": "溫柔",
@@ -1360,7 +1360,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "明天早上，還是我做早餐。",
      "char": "lingling",
      "expr": "溫柔",
@@ -1389,8 +1389,8 @@ export default {
    "events": [
     {
      "t": "pov",
-     "raw": "全黑轉場，畫面中央浮現「鄺玲玲」",
-     "name": "鄺玲玲",
+     "raw": "全黑轉場，畫面中央浮現「玲玲」",
+     "name": "玲玲",
      "mode": "full"
     },
     {
@@ -1461,7 +1461,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "Orm。手。",
      "char": "lingling",
      "expr": "冷淡",
@@ -1516,7 +1516,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……",
      "char": "lingling",
      "expr": "微笑",
@@ -1574,7 +1574,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你怎麼知道？",
      "char": "lingling",
      "expr": "冷淡",
@@ -1611,7 +1611,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我媽憑什麼——",
      "char": "lingling",
      "expr": "霸氣",
@@ -1640,7 +1640,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "那你為什麼現在要告訴我？",
      "char": "lingling",
      "expr": "冷淡",
@@ -1721,7 +1721,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "Orm，謝謝你告訴我。",
      "char": "lingling",
      "expr": "溫柔",
@@ -1729,7 +1729,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "可是對不起。我這輩子能回頭看的人，只有一個。",
      "char": "lingling",
      "expr": "堅定",
@@ -1818,7 +1818,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "塞車。",
      "char": "lingling",
      "expr": "冷淡",
@@ -1889,7 +1889,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "媽，你叫我來，是要看你調戲服務生？",
      "char": "lingling",
      "expr": "冷淡",
@@ -2049,8 +2049,8 @@ export default {
     },
     {
      "t": "pov",
-     "raw": "轉回「鄺玲玲」",
-     "name": "鄺玲玲",
+     "raw": "轉回「玲玲」",
+     "name": "玲玲",
      "mode": "return"
     },
     {
@@ -2128,7 +2128,7 @@ export default {
     {
      "t": "line",
      "who": "惡婆婆亘",
-     "text": "鄺玲玲！我在跟你說話，你在看什麼手機？",
+     "text": "玲玲！我在跟你說話，你在看什麼手機？",
      "char": "gen",
      "expr": "高傲",
      "sprite": "gen_haughty"
@@ -2164,7 +2164,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "媽。在你看之前，我有話要說。",
      "char": "lingling",
      "expr": "堅定",
@@ -2193,7 +2193,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "媽，你說她只會吃。對，她很會吃。",
      "char": "lingling",
      "expr": "堅定",
@@ -2201,7 +2201,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "可是她吃東西的樣子，讓我第一次覺得，坐在餐桌前不是在開會。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2209,7 +2209,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我從小吃的每一頓飯，都在聽你說『坐直』、『不要笑出聲』、『鄺家的人要有鄺家的樣子』。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2217,7 +2217,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "她教會我，吃飯可以笑，可以沾到嘴角，可以搶最後一個干貝。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2233,7 +2233,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我沒有要丟掉任何東西。公司我會顧好，家族我會扛。",
      "char": "lingling",
      "expr": "堅定",
@@ -2241,7 +2241,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我只是不會再把她藏起來。",
      "char": "lingling",
      "expr": "堅定",
@@ -2464,7 +2464,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "語柔，謝謝你。剩下的交給我。……家裡見。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2491,7 +2491,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "媽。你剛剛問她，知不知道鄺家的媳婦要承受多少眼光。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2499,7 +2499,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你最知道。因為你承受了三十幾年。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2515,7 +2515,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "外婆說過，你年輕的時候，喜歡過一個在畫室教畫的窮學生。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2523,7 +2523,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "後來你嫁給了爸。門當戶對。然後爸一年回家不到十次。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2536,7 +2536,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你每次來這裡跟服務生開玩笑，是因為那是你唯一能笑出聲的時候吧。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2544,7 +2544,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "媽，我不想變成你。我想要你當年沒有拿到的東西。",
      "char": "lingling",
      "expr": "堅定",
@@ -2552,7 +2552,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "而且，我希望你也能笑。不是只跟服務生笑，是跟家人一起笑。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2692,7 +2692,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我回來了。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2713,7 +2713,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我媽要我帶這個給你。統一布丁。",
      "char": "lingling",
      "expr": "微笑",
@@ -2729,7 +2729,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "她說，下個禮拜天要親眼看看你有多會吃。",
      "char": "lingling",
      "expr": "微笑",
@@ -2745,7 +2745,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "嗯。你在電話裡說的話，她都聽進去了。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2753,7 +2753,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我也是。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2787,7 +2787,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "她一直都是。只是今天，才終於做回自己。",
      "char": "lingling",
      "expr": "微笑",
@@ -2805,7 +2805,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "語柔。今天，我第一次在我媽面前說『我很愛她』。",
      "char": "lingling",
      "expr": "害羞",
@@ -2813,7 +2813,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "說出口之後才發現，原來一點都不難。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2821,7 +2821,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "我想以後每天都說。在你面前說，在所有人面前說。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2850,7 +2850,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……被你搶先了。",
      "char": "lingling",
      "expr": "驚訝",
@@ -2859,7 +2859,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "那今晚，我要加倍還回來。",
      "char": "lingling",
      "expr": "腹黑",
@@ -2875,7 +2875,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "看到你就不累了。",
      "char": "lingling",
      "expr": "微笑",
@@ -2887,7 +2887,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "……我愛你。也愛這隻呆鳥。",
      "char": "lingling",
      "expr": "微笑",
@@ -2903,7 +2903,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "你第一，它第一百。中間空著。",
      "char": "lingling",
      "expr": "溫柔",
@@ -2921,7 +2921,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "明天早上……",
      "char": "lingling",
      "expr": "溫柔",
@@ -2937,7 +2937,7 @@ export default {
     },
     {
      "t": "line",
-     "who": "鄺玲玲",
+     "who": "玲玲",
      "text": "再加一份。下禮拜天，帶回去給我媽吃。",
      "char": "lingling",
      "expr": "微笑",
