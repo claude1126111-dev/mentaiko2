@@ -1,5 +1,5 @@
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-18T05:50:47.561Z
+// 產生時間：2026-12-18T06:11:57.319Z
 export default {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
