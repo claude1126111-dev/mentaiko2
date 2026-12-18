@@ -154,13 +154,13 @@ button { font-family: inherit; color: inherit; }
    田阿國：頭頂 1%、下巴 25.3%，手臂刺青在圖高 61%～73%。人比較高、頭和玲玲一樣大，
    刺青下緣要落在對話框上緣（約 72cqh）之上，所以整張圖的上緣放在 19.5cqh。 */
 [data-char="lingling"] { --himg: 72.76; --topcm: 168.2; }
-[data-char="yurou"]    { --himg: 62.3; --topcm: 162.2; }   /* 立繪頭頂到下巴 235px = 22.6cm（臉的大小和最初一樣），身高 162 */
+[data-char="yurou"]    { --himg: 55.6; --topcm: 162.2; }   /* 立繪頭頂到下巴 273px = 22.6cm（臉的大小和最初一樣），身高 162 */
 [data-char="gen"]      { --himg: 72.76; --topcm: 168.2; }
 [data-char="orm"]      { --himg: 104; --topcm: 168.55; --cutp: 73%; }  /* Orm 的臉比玲玲窄、下巴比較長：整張縮成約 95%，臉的寬度和玲玲差不多；頭頂一樣高；只露到腰線，下緣收在對話框裡 */
 [data-char="aguo"]     { --himg: 93; --topcm: 185; }
 #stage { --S: 0.7422cqh; --floor: 156.84cqh; }
 .half.top { --S: 0.55cqh; --floor: 100.5cqh; }
-.half.bottom { --S: 0.55cqh; --floor: 133.2cqh; }
+.half.bottom { --S: 0.55cqh; --floor: 134.8cqh; }   /* 語柔新立繪只到腰，地板略低讓切口藏在對話框後 */
 .fig img.fading { opacity: 0; }
 .fig .hop-wrap { position: absolute; inset: 0; }
 .fig.hop .hop-wrap { animation: hop calc(200ms * var(--ts)) ease-out; }
