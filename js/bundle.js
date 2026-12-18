@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-18T04:10:14.638Z
+// 產生時間：2026-12-18T04:40:15.080Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -3784,7 +3784,8 @@ const ALL_SPRITES = Object.values(STORY.characters).flatMap(c => c.sprites);
 const spriteSrc = id => `assets/sprites/${id}.webp`;
 // 同一角色各張表情圖的對齊微調（k：大小倍率、dx：水平位移 % 圖寬、dy：垂直位移 % 圖高），
 // 由頭和肩膀輪廓對齊算出來，基準圖是 yurou_happy、lingling_smile、orm_seductive、aguo_bunnysmile、gen_haughty。
-const SPRITE_FIX = {"yurou_determined":{"k":0.99,"dx":2.25,"dy":0.0},"yurou_moved":{"k":0.98,"dx":1.5,"dy":0.0},"yurou_shocked":{"k":0.99,"dx":1.43,"dy":0.34},"yurou_shy":{"k":0.99,"dx":1.98,"dy":0.34},"yurou_sparkle":{"k":1.0,"dx":1.44,"dy":0.0},"lingling_domineering":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_gentle":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_scheming":{"k":1.005,"dx":0.0,"dy":0.0},"lingling_surprised":{"k":0.995,"dx":0.0,"dy":0.0},"orm_lonely":{"k":1.005,"dx":0.0,"dy":0.0},"orm_serious":{"k":1.005,"dx":0.0,"dy":0.0},"orm_smirk":{"k":1.005,"dx":0.0,"dy":0.0},"orm_surprised":{"k":0.985,"dx":0.0,"dy":0.34},"aguo_serious":{"k":1.005,"dx":0.0,"dy":0.0},"gen_flirty":{"k":0.995,"dx":0.6,"dy":0.0},"gen_moved":{"k":0.99,"dx":0.61,"dy":0.0},"gen_shaken":{"k":0.995,"dx":0.6,"dy":0.0},"gen_shy":{"k":0.99,"dx":0.61,"dy":0.0},"gen_sneer":{"k":1.005,"dx":0.0,"dy":0.0},"gen_surprised":{"k":0.99,"dx":0.0,"dy":0.0}};
+// 語柔的新立繪在切圖時已經以頭部對齊，不需要再修正
+const SPRITE_FIX = {"lingling_domineering": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "lingling_gentle": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "lingling_scheming": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "lingling_surprised": {"k": 0.995, "dx": 0.0, "dy": 0.0}, "orm_lonely": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "orm_serious": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "orm_smirk": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "orm_surprised": {"k": 0.985, "dx": 0.0, "dy": 0.34}, "aguo_serious": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "gen_flirty": {"k": 0.995, "dx": 0.6, "dy": 0.0}, "gen_moved": {"k": 0.99, "dx": 0.61, "dy": 0.0}, "gen_shaken": {"k": 0.995, "dx": 0.6, "dy": 0.0}, "gen_shy": {"k": 0.99, "dx": 0.61, "dy": 0.0}, "gen_sneer": {"k": 1.005, "dx": 0.0, "dy": 0.0}, "gen_surprised": {"k": 0.99, "dx": 0.0, "dy": 0.0}};
 function applySpriteFix(node, id) {
   const f = SPRITE_FIX[id] || {};
   node.style.setProperty('--k', f.k ?? 1);
