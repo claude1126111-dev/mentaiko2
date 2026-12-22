@@ -5,7 +5,7 @@ const __m = {};
 // ── story.js ──
 __m["story.js"] = (function () {
 // 這個檔案由 tools/parse-script.mjs 從 script.md 自動產生，請不要手動修改。
-// 產生時間：2026-12-18T07:01:53.414Z
+// 產生時間：2026-12-22T01:21:32.695Z
 const __default = {
  "title": "明太子之戀Ⅱ",
  "maxScore": 28,
@@ -249,7 +249,7 @@ const __default = {
      "options": [
       {
        "key": "A",
-       "text": "從背後緊緊抱住她：「謝謝你，玲玲，我好喜歡你。」",
+       "text": "從背後緊緊抱住她：「謝謝你，Teerak，我好喜歡你。」",
        "score": 2,
        "start": 18
       },
@@ -308,7 +308,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "生日快樂，玲玲！謝謝你的早餐！",
+     "text": "生日快樂，Teerak！謝謝你的早餐！",
      "char": "yurou",
      "expr": "開心",
      "sprite": "yurou_happy"
@@ -492,7 +492,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "玲玲你看！那邊有一整面牆的鮭魚！",
+     "text": "Teerak 你看！那邊有一整面牆的鮭魚！",
      "char": "yurou",
      "expr": "發亮",
      "sprite": "yurou_sparkle"
@@ -737,7 +737,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "玲玲，下午去看電影，然後就是重頭戲了！",
+     "text": "Teerak，下午去看電影，然後就是重頭戲了！",
      "char": "yurou",
      "expr": "開心",
      "sprite": "yurou_happy"
@@ -842,7 +842,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "玲玲！連法國料理都有明太子！這是命運吧！",
+     "text": "Teerak！連法國料理都有明太子！這是命運吧！",
      "char": "yurou",
      "expr": "發亮",
      "sprite": "yurou_sparkle"
@@ -871,7 +871,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "玲玲，生日快樂！快許願！",
+     "text": "Teerak，生日快樂！快許願！",
      "char": "yurou",
      "expr": "開心",
      "sprite": "yurou_happy"
@@ -968,7 +968,7 @@ const __default = {
     {
      "t": "line",
      "who": "玲玲",
-     "text": "語柔，你知道我剛剛許了什麼願嗎？",
+     "text": "Teerak，你知道我剛剛許了什麼願嗎？",
      "char": "lingling"
     },
     {
@@ -1144,7 +1144,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "今天好好玩喔！玲玲，生日過得開心嗎？",
+     "text": "今天好好玩喔！Teerak，生日過得開心嗎？",
      "char": "yurou",
      "expr": "開心",
      "sprite": "yurou_happy"
@@ -1236,7 +1236,7 @@ const __default = {
       },
       {
        "key": "B",
-       "text": "用手遮住發燙的臉：「玲玲……你、你怎麼跟平常不一樣……」",
+       "text": "用手遮住發燙的臉：「Teerak……你、你怎麼跟平常不一樣……」",
        "score": 1,
        "start": 20
       }
@@ -1324,7 +1324,7 @@ const __default = {
     {
      "t": "line",
      "who": "玲玲",
-     "text": "語柔。",
+     "text": "Teerak。",
      "char": "lingling",
      "expr": "腹黑",
      "sprite": "lingling_scheming"
@@ -1499,10 +1499,10 @@ const __default = {
      "options": [
       {
        "key": "A",
-       "text": "📱「玲玲上班加油！今天早餐的滿福堡我吃光光了，明太子醬也舔乾淨了！」",
+       "text": "📱「Teerak 上班加油！今天早餐的滿福堡我吃光光了，明太子醬也舔乾淨了！」",
        "score": 1,
        "start": 17,
-       "msg": "玲玲上班加油！今天早餐的滿福堡我吃光光了，明太子醬也舔乾淨了！"
+       "msg": "Teerak 上班加油！今天早餐的滿福堡我吃光光了，明太子醬也舔乾淨了！"
       },
       {
        "key": "B",
@@ -1688,10 +1688,10 @@ const __default = {
       },
       {
        "key": "B",
-       "text": "📱「玲玲，不管今天發生什麼事，你都要記得，我在家等你喔。」",
+       "text": "📱「Teerak，不管今天發生什麼事，你都要記得，我在家等你喔。」",
        "score": 2,
        "start": 44,
-       "msg": "玲玲，不管今天發生什麼事，你都要記得，我在家等你喔。"
+       "msg": "Teerak，不管今天發生什麼事，你都要記得，我在家等你喔。"
       }
      ],
      "merge": 46
@@ -2030,7 +2030,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "『不管別人怎麼說，你都是我最驕傲的玲玲。』……好肉麻喔。",
+     "text": "『不管別人怎麼說，你都是我最驕傲的 Teerak。』……好肉麻喔。",
      "char": "yurou",
      "expr": "害羞",
      "sprite": "yurou_shy"
@@ -2087,10 +2087,10 @@ const __default = {
      "options": [
       {
        "key": "A",
-       "text": "📱「玲玲，記得多吃一點喔！不要只顧著聽媽媽說話！」",
+       "text": "📱「Teerak，記得多吃一點喔！不要只顧著聽媽媽說話！」",
        "score": 1,
        "start": 42,
-       "msg": "玲玲，記得多吃一點喔！不要只顧著聽媽媽說話！"
+       "msg": "Teerak，記得多吃一點喔！不要只顧著聽媽媽說話！"
       },
       {
        "key": "B",
@@ -2288,7 +2288,7 @@ const __default = {
     {
      "t": "line",
      "who": "語柔",
-     "text": "玲玲？你吃完了嗎？",
+     "text": "Teerak？你吃完了嗎？",
      "char": "yurou",
      "expr": "開心",
      "sprite": "yurou_happy"
@@ -2471,7 +2471,7 @@ const __default = {
     {
      "t": "line",
      "who": "玲玲",
-     "text": "語柔，謝謝你。剩下的交給我。……家裡見。",
+     "text": "Teerak，謝謝你。剩下的交給我。……家裡見。",
      "char": "lingling",
      "expr": "溫柔",
      "sprite": "lingling_gentle"
@@ -2812,7 +2812,7 @@ const __default = {
     {
      "t": "line",
      "who": "玲玲",
-     "text": "語柔。今天，我第一次在我媽面前說『我很愛她』。",
+     "text": "Teerak。今天，我第一次在我媽面前說『我很愛她』。",
      "char": "lingling",
      "expr": "害羞",
      "sprite": "lingling_shy"
