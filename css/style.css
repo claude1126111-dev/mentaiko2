@@ -480,21 +480,3 @@ button { font-family: inherit; color: inherit; }
 .ld-dots i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--pink); animation: ld 1s ease-in-out infinite; }
 .ld-dots i:nth-child(2) { animation-delay: 0.15s; } .ld-dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes ld { 50% { opacity: 0.25; transform: translateY(-0.6cqh); } }
-
-/* ── 從主畫面以 App 開啟（iPhone 全螢幕） ── */
-.standalone { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
-@media (max-aspect-ratio: 9/16) {
-  .standalone #game { left: 0; top: 0; transform: none; width: 100vw; height: 100vh; }
-  /* 封面不裁切（標題字在左右邊緣），上下用模糊封面補滿 */
-  .standalone #screen-title { background: url(../assets/ui/title_blur.jpg) center / cover; }
-  .standalone .title-cover { top: var(--sat); height: min(calc(100vw * 16 / 9), calc(100% - var(--sat)));
-    -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 94%, transparent); mask-image: linear-gradient(transparent, #000 4%, #000 94%, transparent); }
-  .standalone .title-logo { top: calc(var(--sat) + 100vw * 16 / 9 * 0.08); height: calc(100vw * 16 / 9 * 0.13); }
-  .standalone .title-menu { top: calc(var(--sat) + 100vw * 16 / 9 * 0.778); }
-  /* 人物維持 9:16 時的大小，跟著對話框往下靠 */
-  .standalone #stage { --u: min(1cqh, 1.7778cqw); --S: calc(var(--u) * 0.7422); --floor: calc(var(--u) * 84.84 + 72cqh); }
-  .standalone #screen-title:not(.started)::after { top: calc(var(--sat) + 100vw * 16 / 9 * 0.79); height: calc(100vw * 16 / 9 * 0.12); }
-}
-.standalone #hud { top: calc(1.6cqh + var(--sat)); }
-.standalone .sub-header { padding-top: calc(2.4cqh + var(--sat)); }
-
