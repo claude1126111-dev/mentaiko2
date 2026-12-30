@@ -12,12 +12,16 @@
 <!-- 不擋畫面載入：連不上網時直接用系統字型 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
+<style>.back-portal{position:absolute;z-index:20;left:10px;top:calc(10px + env(safe-area-inset-top,0px));height:34px;display:flex;align-items:center;gap:4px;padding:0 13px 0 8px;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.12em;line-height:1;-webkit-tap-highlight-color:transparent}.back-portal svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.back-portal:active{transform:scale(.95)}.back-portal{border-radius:999px;background:rgba(255,248,240,.94);border:1.5px solid #ebb9aa;color:#a84f5c;box-shadow:0 3px 10px rgba(150,80,60,.22)}.back-portal::after{content:"♥\FE0E";font-size:12px;color:#ee94a6;letter-spacing:0}</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');</script>
 </head>
 <body>
 <div id="game" class="booting">
 
   <!-- ───────── 主畫面 ───────── -->
   <section id="screen-title" class="screen active">
+    <a class="back-portal" href="https://claude1126111-dev.github.io/mentaiko/" aria-label="回到全系列入口頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>全系列</span></a>
     <!-- 封面圖本身就有標題、角色和「點擊開始遊戲」字樣 -->
     <img class="title-cover" src="assets/ui/title_cover.webp" alt="明太子之戀Ⅱ">
     <!-- 隱形的點擊區：蓋在圖上的標題字上，連點 7 下解鎖全部章節 -->
